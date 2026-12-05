@@ -125,7 +125,7 @@ function AuthForm({ mode, setMode, invite, cohort, onSignedIn }: {
   return (
     <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 'var(--space-lg)' }}>
       <div>
-        <h1 style={{ fontSize: 'var(--text-h3-size)', lineHeight: 'var(--text-h3-lh)', fontWeight: 'var(--weight-semibold)' }}>{signup ? 'Create your account' : 'Log in to Cohortly'}</h1>
+        <h1 style={{ fontSize: 'var(--text-h4-size)', lineHeight: 'var(--text-h4-lh)', fontWeight: 'var(--weight-bold)' }}>{signup ? 'Create your account' : 'Log in to Cohortly'}</h1>
         <p style={{ marginTop: 'var(--space-xs)', fontSize: 'var(--text-body-sm-size)', color: 'var(--slate)' }}>
           {signup ? 'Free for your first cohort of up to 10 learners.' : 'Welcome back. Pick up where you left off.'}
         </p>
@@ -159,7 +159,7 @@ function AuthForm({ mode, setMode, invite, cohort, onSignedIn }: {
         </button>
       </div>
 
-      <Button variant="primary" size="lg" type="submit" disabled={busy} style={{ width: '100%' }}>
+      <Button variant="primary" type="submit" disabled={busy} style={{ width: '100%', height: 'var(--control-height)' }}>
         {busy ? 'One moment…' : signup ? (invite ? 'Create account and join' : 'Create account') : invite ? 'Log in and join' : 'Log in'}
       </Button>
 
@@ -178,8 +178,8 @@ function BrandPanel({ invite }: { invite: boolean }) {
     : ['Schedule cohorts with times, topics and pricing', 'Share one paid invite link per cohort', 'Teach live with chat alongside']
   return (
     <div style={{ position: 'relative', height: '100%', background: 'var(--brand-navy)', color: 'var(--on-dark)', padding: 'var(--space-xxxl)', display: 'flex', flexDirection: 'column', gap: 'var(--space-xxl)', overflow: 'hidden' }}>
-      <div style={{ fontSize: 'var(--text-body-sm-size)', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 'var(--weight-semibold)', color: 'var(--teal)' }}>Teach · Learn · Grow</div>
-      <h2 style={{ fontSize: 'var(--text-h1-size)', lineHeight: 'var(--text-h1-lh)', letterSpacing: 'var(--text-h1-ls)', fontWeight: 'var(--weight-semibold)', color: 'var(--on-dark)', maxWidth: 440 }}>
+      <div style={{ fontSize: 'var(--text-micro-upper-size)', letterSpacing: 'var(--text-micro-upper-ls)', textTransform: 'uppercase', fontWeight: 'var(--weight-semibold)', color: 'var(--teal)' }}>Teach · Learn · Grow</div>
+      <h2 style={{ fontSize: 'var(--text-h2-size)', lineHeight: 'var(--text-h2-lh)', letterSpacing: 'var(--text-h2-ls)', fontWeight: 'var(--weight-semibold)', color: 'var(--on-dark)', maxWidth: 440 }}>
         Live cohorts, made simple<span style={{ color: 'var(--teal)' }}>.</span>
       </h2>
       <div style={{ flex: 1, minHeight: 220, position: 'relative' }}>
@@ -188,7 +188,7 @@ function BrandPanel({ invite }: { invite: boolean }) {
       </div>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'var(--space-sm)' }}>
         {points.map((p) => (
-          <li key={p} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', fontSize: 'var(--text-body-size)', color: 'var(--on-dark)' }}>
+          <li key={p} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', fontSize: 'var(--text-body-sm-size)', color: 'var(--on-dark)' }}>
             <span style={{ width: 22, height: 22, borderRadius: '50%', background: 'var(--teal)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}>
               <Icon name="check" size={13} color="var(--ink)" />
             </span>{p}

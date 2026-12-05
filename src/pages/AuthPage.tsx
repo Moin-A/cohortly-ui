@@ -5,6 +5,7 @@
 // Teach/Learn choice isn't saved (no roles yet), and the invite banner only
 // shows when there's a real cohort to describe.
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Button, Icon, Logo, Tag, TextInput } from '@cohortly/ui'
 import { api, ApiError, type User } from '../api'
 import heroArt from '../assets/illustrations/cohort-hero.webp'
@@ -12,7 +13,7 @@ import welcomeArt from '../assets/illustrations/community.svg'
 import './AuthPage.css'
 
 export type AuthMode = 'Log in' | 'Sign up'
-type Role = 'teach' | 'learn'
+export type Role = 'teach' | 'learn'
 type Field = 'name' | 'email' | 'password'
 type FieldErrors = Partial<Record<Field, string>>
 
@@ -111,14 +112,15 @@ function FormField({ label, icon, trailing, children }: {
   )
 }
 
-function AuthForm({ mode, setMode, invite, cohort, onSignedIn }: {
+function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
   mode: AuthMode
+  initialRole?: Role
   setMode: (mode: AuthMode) => void
   invite: boolean
   cohort?: InviteCohort
   onSignedIn: (user: User) => void
 }) {
-  const [role, setRole] = useState<Role>(invite ? 'learn' : 'teach')
+  const [role, setRole] = useState<Role>(initialRole ?? (invite ? 'learn' : 'teach'))
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -243,7 +245,7 @@ function AuthForm({ mode, setMode, invite, cohort, onSignedIn }: {
 function AuthHero() {
   return (
     <section className="auth-hero">
-      <Logo size={28} />
+      <Link to="/" aria-label="Cohortly home" style={{ alignSelf: 'flex-start' }}><Logo size={28} /></Link>
       <h2 className="auth-hero__title">Run and grow cohort‑based courses</h2>
       <p className="auth-hero__lead">
         Schedule sessions, take paid enrolments and learn together with in-session chat — all in one place.
@@ -253,8 +255,9 @@ function AuthHero() {
   )
 }
 
-export function AuthScreen({ initialMode = 'Log in', invite = false, cohort, onSignedIn }: {
+export function AuthScreen({ initialMode = 'Log in', initialRole, invite = false, cohort, onSignedIn }: {
   initialMode?: AuthMode
+  initialRole?: Role
   invite?: boolean
   cohort?: InviteCohort
   onSignedIn: (user: User) => void
@@ -269,8 +272,8 @@ export function AuthScreen({ initialMode = 'Log in', invite = false, cohort, onS
       <AuthHero />
       <main className="auth-main">
         <div className="auth-main__inner">
-          <div className="auth-main__logo"><Logo size={24} /></div>
-          <AuthForm mode={mode} setMode={setMode} invite={invite} cohort={cohort} onSignedIn={onSignedIn} />
+          <div className="auth-main__logo"><Link to="/" aria-label="Cohortly home"><Logo size={24} /></Link></div>
+          <AuthForm mode={mode} setMode={setMode} initialRole={initialRole} invite={invite} cohort={cohort} onSignedIn={onSignedIn} />
         </div>
       </main>
     </div>

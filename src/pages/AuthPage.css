@@ -2,6 +2,10 @@
    from @cohortly/ui tokens. */
 
 .auth-page {
+  /* Height of the logo row at the top of the left column; the form's top
+     lines up with the headline beneath it. */
+  --auth-logo-row: 32px;
+
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -46,16 +50,16 @@
 .auth-main {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   padding: var(--space-xxl) var(--space-xxxl);
 }
 
+/* Pinned to the top, not centred: switching between sign in and the longer
+   sign-up form then only grows it downward instead of moving it. */
 .auth-main__inner {
   width: 100%;
   max-width: 440px;
   margin: 0 auto;
+  padding-top: calc(var(--auth-logo-row) + 2 * var(--space-xl));
 }
 
 .auth-main__logo {
@@ -150,6 +154,56 @@
   padding-right: calc(var(--space-sm) + 18px + var(--space-md)) !important;
 }
 
+/* The sign-up extras and the sign-in welcome card, stacked in one grid cell:
+   the cell takes the taller one's height and only the active pane shows. */
+.auth-swap {
+  display: grid;
+}
+
+.auth-swap__pane {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: var(--space-lg);
+  align-content: start;
+}
+
+.auth-swap__pane--fill {
+  align-content: stretch;
+}
+
+.auth-swap__pane[data-active='false'] {
+  visibility: hidden;
+}
+
+.auth-welcome {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border-radius: var(--radius-button);
+  background: var(--teal-tint);
+}
+
+.auth-welcome__art {
+  flex: none;
+  width: 120px;
+  height: auto;
+}
+
+.auth-welcome__title {
+  font-size: var(--text-h5-size);
+  line-height: var(--text-h5-lh);
+  font-weight: var(--weight-bold);
+  color: var(--navy);
+}
+
+.auth-welcome__body {
+  margin-top: var(--space-xs);
+  font-size: var(--text-body-sm-size);
+  line-height: var(--text-body-sm-lh);
+  color: var(--slate);
+}
+
 /* Soft mint shapes in the right-hand corners */
 .auth-blob {
   position: absolute;
@@ -196,6 +250,10 @@
 
   .auth-main__logo {
     display: block;
+  }
+
+  .auth-main__inner {
+    padding-top: 0;
   }
 
   .auth-main {

@@ -1,0 +1,195 @@
+/* Landing page (LandingPage.tsx). Colours, sizes and spacing come from
+   @cohortly/ui tokens. */
+
+/* The scrollbar gutter reserved in App.css (for the auth form) would show
+   as a strip beside the full-width feature band. */
+html:has(.landing) {
+  scrollbar-gutter: auto;
+}
+
+.landing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--surface-page);
+}
+
+.landing main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.landing-header,
+.landing-hero,
+.landing-features {
+  box-sizing: border-box;
+  width: 100%; /* auto margins in a flex column would shrink them to fit */
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-inline: var(--space-xxxl);
+}
+
+/* Header */
+.landing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding-block: var(--space-xl);
+}
+
+.landing-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxl);
+}
+
+.landing-nav__link {
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: var(--text-body-size);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.landing-nav__link:hover {
+  color: var(--teal-deep);
+}
+
+/* Hero */
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: var(--space-xxl);
+  padding-block: var(--space-xl) var(--space-section);
+}
+
+.landing-hero__eyebrow {
+  font-size: var(--text-eyebrow-size);
+  letter-spacing: var(--text-eyebrow-ls);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.landing-hero__eyebrow span {
+  margin-inline: var(--space-xs);
+}
+
+.landing-hero__title {
+  margin-top: var(--space-lg);
+  font-size: var(--text-hero-size);
+  line-height: var(--text-hero-lh);
+  letter-spacing: var(--text-hero-ls);
+  font-weight: var(--weight-heavy);
+  color: var(--navy);
+}
+
+.landing-hero__dot {
+  color: var(--teal);
+}
+
+.landing-hero__lead {
+  max-width: 480px;
+  margin-top: var(--space-xl);
+  font-size: var(--text-subtitle-size);
+  line-height: var(--text-subtitle-lh);
+  color: var(--slate);
+}
+
+.landing-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-xxl);
+}
+
+.landing-hero__art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Feature band */
+.landing-features {
+  display: grid;
+  flex: 1; /* the white band runs to the bottom of the window */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--space-xxl);
+  max-width: none;
+  /* full-width band, content kept within the same 1280px as the rest */
+  padding-inline: max(var(--space-xxxl), (100% - 1280px) / 2 + var(--space-xxxl));
+  padding-block: var(--space-xxl) var(--space-section);
+  background: var(--canvas);
+  text-align: center;
+}
+
+.landing-feature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.landing-feature__icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: var(--space-xs);
+  border-radius: var(--radius-full);
+}
+
+.landing-feature__title {
+  font-size: var(--text-h5-size);
+  line-height: var(--text-h5-lh);
+  font-weight: var(--weight-bold);
+  color: var(--navy);
+}
+
+.landing-feature__body {
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-lh);
+  color: var(--slate);
+}
+
+@media (max-width: 960px) {
+  .landing-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .landing-nav__link:not([href='/login']) {
+    display: none; /* keep Log in and Get Started on small screens */
+  }
+}
+
+@media (max-width: 560px) {
+  .landing-header,
+  .landing-hero,
+  .landing-features {
+    padding-inline: var(--space-lg);
+  }
+
+  .landing-nav__link {
+    display: none; /* Get Started's screen has a Sign in tab */
+  }
+
+  .landing-hero__title {
+    font-size: var(--text-display-size);
+    line-height: var(--text-display-lh);
+    letter-spacing: var(--text-display-ls);
+  }
+
+  .landing-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

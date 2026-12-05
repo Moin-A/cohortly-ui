@@ -12,7 +12,7 @@ const base = {
   lineHeight: 'var(--text-button-lh)',
   border: '1px solid transparent',
   borderRadius: 'var(--radius-button)',
-  padding: '10px 18px',
+  padding: '12px 26px',
   cursor: 'pointer',
   textDecoration: 'none',
   whiteSpace: 'nowrap',
@@ -79,11 +79,13 @@ export function Button({
   const [hover, setHover] = React.useState(false);
   const v = variants[variant] || variants.primary;
   const sizeStyle = size === 'lg' ? {
-    padding: variant === 'ghost' ? '12px 16px' : '13px 22px',
-    fontSize: 'var(--text-body-size)'
+    padding: variant === 'ghost' ? '12px 18px' : '16px 30px',
+    fontSize: '18px',
+    borderRadius: variant === 'ghost' ? 'var(--radius-md)' : 'var(--radius-button-lg)'
   } : size === 'sm' ? {
-    padding: variant === 'ghost' ? '6px 10px' : '7px 14px',
-    fontSize: 'var(--text-caption-size)'
+    padding: variant === 'ghost' ? '6px 10px' : '8px 14px',
+    fontSize: 'var(--text-caption-size)',
+    borderRadius: variant === 'ghost' ? 'var(--radius-sm)' : '10px'
   } : {};
   const resolved = {
     ...base,

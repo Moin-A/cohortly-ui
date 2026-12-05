@@ -12,6 +12,7 @@ export function TopNav({
   secondaryLabel = 'Log in',
   onSecondary,
   sticky = true,
+  bordered = false,
   style = {},
   ...rest
 }) {
@@ -20,8 +21,8 @@ export function TopNav({
       position: sticky ? 'sticky' : 'static',
       top: 0,
       zIndex: 20,
-      background: 'var(--canvas)',
-      borderBottom: '1px solid var(--hairline)',
+      background: 'var(--surface-page)',
+      borderBottom: bordered ? '1px solid var(--hairline)' : '1px solid transparent',
       fontFamily: 'var(--font-sans)',
       ...style
     }
@@ -33,7 +34,7 @@ export function TopNav({
       padding: '0 var(--container-gutter)',
       display: 'flex',
       alignItems: 'center',
-      gap: 'var(--space-xxl)'
+      gap: 'var(--space-xxxl)'
     }
   }, /*#__PURE__*/React.createElement("a", {
     href: "#",
@@ -48,13 +49,14 @@ export function TopNav({
       flex: '0 0 auto'
     }
   }, /*#__PURE__*/React.createElement(Logo, {
-    size: 24,
+    size: 28,
     base: logoBase
   })), /*#__PURE__*/React.createElement("nav", {
     style: {
       display: 'flex',
       alignItems: 'center',
-      gap: 'var(--space-lg)',
+      justifyContent: 'flex-end',
+      gap: 'var(--space-xxxl)',
       flex: 1,
       minWidth: 0
     }
@@ -66,9 +68,9 @@ export function TopNav({
       onNavigate && onNavigate(l);
     },
     style: {
-      fontSize: 'var(--text-body-sm-size)',
+      fontSize: '15px',
       fontWeight: 'var(--weight-medium)',
-      color: l === activeLink ? 'var(--ink)' : 'var(--charcoal)',
+      color: 'var(--ink)',
       textDecoration: l === activeLink ? 'underline' : 'none',
       textUnderlineOffset: 4,
       whiteSpace: 'nowrap'

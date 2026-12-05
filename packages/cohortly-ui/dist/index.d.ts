@@ -262,6 +262,8 @@ export interface TopNavProps {
   secondaryLabel?: string;
   onSecondary?: () => void;
   sticky?: boolean;
+  /** Hairline under the bar. Off by default — the nav sits on the page background. */
+  bordered?: boolean;
   style?: React.CSSProperties;
 }
 export function TopNav(props: TopNavProps): React.ReactElement;

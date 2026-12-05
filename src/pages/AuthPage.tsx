@@ -33,12 +33,12 @@ function RoleOption({ icon, title, body, selected, onSelect }: {
 }) {
   return (
     <button type="button" onClick={onSelect} aria-pressed={selected}
-      style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, textAlign: 'left', padding: 'var(--space-md)', borderRadius: 'var(--radius-md)', cursor: 'pointer', fontFamily: 'var(--font-sans)',
+      style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, textAlign: 'left', padding: 'var(--space-md)', borderRadius: 'var(--radius-md)', cursor: 'pointer',
         background: selected ? 'var(--card-tint-teal)' : 'var(--canvas)',
         border: selected ? '2px solid var(--teal-deep)' : '1px solid var(--hairline-strong)',
         margin: selected ? 0 : 1 }}>
       <Icon name={icon} size={20} color={selected ? 'var(--teal-deep)' : 'var(--steel)'} />
-      <span style={{ fontSize: 'var(--text-body-sm-size)', fontWeight: 600, color: 'var(--ink)' }}>{title}</span>
+      <span style={{ fontSize: 'var(--text-body-sm-size)', fontWeight: 'var(--weight-semibold)', color: 'var(--ink)' }}>{title}</span>
       <span style={{ fontSize: 'var(--text-caption-size)', lineHeight: 'var(--text-caption-lh)', color: 'var(--slate)' }}>{body}</span>
     </button>
   )
@@ -49,7 +49,7 @@ function InviteBanner({ cohort }: { cohort: InviteCohort }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', padding: 'var(--space-sm) var(--space-md)', borderRadius: 'var(--radius-md)', background: 'var(--surface)', border: '1px solid var(--hairline)' }}>
       <Icon name="link" size={16} color="var(--link-blue)" />
       <div style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-caption-size)', lineHeight: 'var(--text-caption-lh)', color: 'var(--charcoal)' }}>
-        You're joining <b style={{ fontWeight: 600 }}>{cohort.title}</b> · {cohort.cohort}
+        You're joining <b style={{ fontWeight: 'var(--weight-semibold)' }}>{cohort.title}</b> · {cohort.cohort}
       </div>
       <Tag tone="teal">{cohort.price}</Tag>
     </div>
@@ -125,7 +125,7 @@ function AuthForm({ mode, setMode, invite, cohort, onSignedIn }: {
   return (
     <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 'var(--space-lg)' }}>
       <div>
-        <h1 style={{ fontSize: 'var(--text-h3-size)', lineHeight: 'var(--text-h3-lh)', fontWeight: 600 }}>{signup ? 'Create your account' : 'Log in to Cohortly'}</h1>
+        <h1 style={{ fontSize: 'var(--text-h3-size)', lineHeight: 'var(--text-h3-lh)', fontWeight: 'var(--weight-semibold)' }}>{signup ? 'Create your account' : 'Log in to Cohortly'}</h1>
         <p style={{ marginTop: 'var(--space-xs)', fontSize: 'var(--text-body-sm-size)', color: 'var(--slate)' }}>
           {signup ? 'Free for your first cohort of up to 10 learners.' : 'Welcome back. Pick up where you left off.'}
         </p>
@@ -137,7 +137,7 @@ function AuthForm({ mode, setMode, invite, cohort, onSignedIn }: {
 
       {signup && !invite && (
         <div>
-          <div style={{ fontSize: 'var(--text-body-sm-size)', fontWeight: 500, color: 'var(--charcoal)', marginBottom: 'var(--space-xs)' }}>I want to</div>
+          <div style={{ fontSize: 'var(--text-body-sm-size)', fontWeight: 'var(--weight-medium)', color: 'var(--charcoal)', marginBottom: 'var(--space-xs)' }}>I want to</div>
           <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
             <RoleOption icon="presentation" title="Teach" body="Schedule cohorts and share invite links." selected={role === 'teach'} onSelect={() => setRole('teach')} />
             <RoleOption icon="graduation-cap" title="Learn" body="Join a cohort I've been invited to." selected={role === 'learn'} onSelect={() => setRole('learn')} />
@@ -178,13 +178,13 @@ function BrandPanel({ invite }: { invite: boolean }) {
     : ['Schedule cohorts with times, topics and pricing', 'Share one paid invite link per cohort', 'Teach live with chat alongside']
   return (
     <div style={{ position: 'relative', height: '100%', background: 'var(--brand-navy)', color: 'var(--on-dark)', padding: 'var(--space-xxxl)', display: 'flex', flexDirection: 'column', gap: 'var(--space-xxl)', overflow: 'hidden' }}>
-      <div style={{ fontSize: 'var(--text-body-sm-size)', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 600, color: 'var(--teal)' }}>Teach · Learn · Grow</div>
-      <h2 style={{ fontSize: 'var(--text-h1-size)', lineHeight: 'var(--text-h1-lh)', letterSpacing: 'var(--text-h1-ls)', fontWeight: 600, color: 'var(--on-dark)', maxWidth: 440 }}>
+      <div style={{ fontSize: 'var(--text-body-sm-size)', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 'var(--weight-semibold)', color: 'var(--teal)' }}>Teach · Learn · Grow</div>
+      <h2 style={{ fontSize: 'var(--text-h1-size)', lineHeight: 'var(--text-h1-lh)', letterSpacing: 'var(--text-h1-ls)', fontWeight: 'var(--weight-semibold)', color: 'var(--on-dark)', maxWidth: 440 }}>
         Live cohorts, made simple<span style={{ color: 'var(--teal)' }}>.</span>
       </h2>
       <div style={{ flex: 1, minHeight: 220, position: 'relative' }}>
         {/* Illustration goes here. */}
-        <div style={{ position: 'absolute', inset: 0, borderRadius: 16, background: 'var(--brand-navy-mid)' }} />
+        <div style={{ position: 'absolute', inset: 0, borderRadius: 'var(--radius-card)', background: 'var(--brand-navy-mid)' }} />
       </div>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'var(--space-sm)' }}>
         {points.map((p) => (
@@ -208,7 +208,7 @@ export function AuthScreen({ initialMode = 'Log in', invite = false, cohort, onS
   // Starts from the route (/login or /signup); the router remounts this when the route changes.
   const [mode, setMode] = useState<AuthMode>(initialMode)
   return (
-    <div className="auth-grid" style={{ display: 'grid', minHeight: '100vh', background: 'var(--canvas)' }}>
+    <div className="auth-grid" style={{ display: 'grid', minHeight: '100vh', background: 'var(--surface-page)' }}>
       <div style={{ display: 'flex', flexDirection: 'column', padding: 'var(--space-xxl) var(--space-xxxl)' }}>
         <Logo size={24} />
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-xxl) 0' }}>

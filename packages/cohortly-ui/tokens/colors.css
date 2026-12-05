@@ -1,7 +1,7 @@
 :root{
   /* Brand — from the Cohortly people mark (assets/logo-mark.svg) and the live-learning mock */
-  --navy:#0e2550;          /* primary CTA + wordmark */
-  --navy-pressed:#091a3c;
+  --navy:#0b2350;          /* primary CTA, headings, wordmark */
+  --navy-pressed:#081a3d;
   --navy-deep:#06122b;
   --teal:#2cb4a4;          /* logo, accent */
   --teal-deep:#1d7f78;     /* accessible teal for text and icons on white (4.8:1) */
@@ -49,19 +49,20 @@
 
   /* Surfaces — cool, matching the mock's blue-white */
   --canvas:#ffffff;
-  --surface:#f2f6f9;
-  --surface-soft:#f7fafc;
-  --hairline:#e1e7ee;
-  --hairline-soft:#ecf0f4;
-  --hairline-strong:#c3cdd8;
+  --page:#f6f9fc;          /* page background — the mock's blue-white */
+  --surface:#eef3f8;
+  --surface-soft:#f4f8fb;
+  --hairline:#e3e9f0;
+  --hairline-soft:#edf1f6;
+  --hairline-strong:#c9d3e0;
 
   /* Ink — cool navy-greys */
   --ink-deep:#06122b;
-  --ink:#0e1c36;
-  --charcoal:#2b3a52;
-  --slate:#4e5d73;
-  --steel:#6b7a8f;
-  --stone:#9aa6b5;
+  --ink:#0b2350;           /* headings = brand navy */
+  --charcoal:#2a3c5e;
+  --slate:#51627f;         /* body copy, 5.9:1 on white */
+  --steel:#6c7c97;         /* meta, 4.5:1 on white */
+  --stone:#98a5b8;
   --muted:#b9c2cd;
   --on-dark:#ffffff;
   --on-dark-muted:#a9b6c8;
@@ -80,9 +81,10 @@
   --text-disabled:var(--muted);
   --text-link:var(--link-blue);
   --text-accent:var(--teal-deep);
+  --text-eyebrow:var(--teal-dark);
   --text-on-dark:var(--on-dark);
   --text-on-dark-muted:var(--on-dark-muted);
-  --surface-page:var(--canvas);
+  --surface-page:var(--page);
   --surface-card:var(--canvas);
   --surface-sunken:var(--surface);
   --surface-quiet:var(--surface-soft);

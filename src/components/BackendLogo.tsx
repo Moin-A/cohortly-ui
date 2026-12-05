@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { api, BaseApi } from '../api'
+import { LogoMark } from '@cohortly/ui'
+import { api } from '../api'
 
 const CHECK_EVERY_MS = 30_000
 
 type Status = 'checking' | 'up' | 'down'
 
-// The logo comes from the backend (Rails' public/icon.svg), so changing it
-// there changes it here. The dot shows whether the backend answers /up.
+// The Cohortly mark (drawn inline by @cohortly/ui, so it shows even when the
+// backend is down), with a dot showing whether the backend answers /up.
 export function BackendLogo() {
   const [status, setStatus] = useState<Status>('checking')
 
@@ -23,7 +24,7 @@ export function BackendLogo() {
 
   return (
     <div className="backend-logo" title={`Backend ${status}`}>
-      <img src={BaseApi.url('/icon.svg')} alt="Cohortly" width={48} height={48} />
+      <LogoMark height={44} aria-label="Cohortly" />
       <span className={`backend-status backend-status--${status}`} aria-label={`Backend ${status}`} />
     </div>
   )

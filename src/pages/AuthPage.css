@@ -1,2 +1,222 @@
-.auth-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-@media (max-width:960px){.auth-grid{grid-template-columns:minmax(0,1fr)}.auth-panel{display:none}}
+/* Log in / sign up screen (AuthPage.tsx). Colours, sizes and spacing come
+   from @cohortly/ui tokens. */
+
+.auth-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--card-tint-cream);
+}
+
+/* Left: pitch and illustration */
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-xxl) var(--space-xxxl);
+}
+
+.auth-hero__title {
+  max-width: 560px;
+  margin-top: var(--space-xl);
+  font-size: var(--text-h1-size);
+  line-height: var(--text-h1-lh);
+  letter-spacing: var(--text-h1-ls);
+  font-weight: var(--weight-heavy);
+  color: var(--navy);
+}
+
+.auth-hero__lead {
+  max-width: 520px;
+  font-size: var(--text-subtitle-size);
+  line-height: var(--text-subtitle-lh);
+  color: var(--slate);
+}
+
+.auth-hero__art {
+  width: 100%;
+  max-width: 600px;
+}
+
+.auth-hero__art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Right: the form */
+.auth-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-xxl) var(--space-xxxl);
+}
+
+.auth-main__inner {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.auth-main__logo {
+  display: none; /* shown on narrow screens, where the hero is hidden */
+  margin-bottom: var(--space-xl);
+}
+
+/* Sign in / Sign up switch */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--space-xxs);
+  border-radius: var(--radius-button);
+  background: var(--teal-tint);
+}
+
+.auth-tabs__tab {
+  height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--teal-deep);
+  font-size: var(--text-body-size);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+}
+
+.auth-tabs__tab[aria-selected='true'] {
+  background: var(--teal-deep);
+  color: var(--on-primary);
+}
+
+.auth-title {
+  margin-top: var(--space-xl);
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-lh);
+  letter-spacing: var(--text-h2-ls);
+  font-weight: var(--weight-heavy);
+  color: var(--navy);
+}
+
+.auth-subtitle {
+  margin-top: var(--space-xs);
+  font-size: var(--text-body-size);
+  color: var(--slate);
+}
+
+/* A field: our own label (so it can sit beside a link) above @cohortly/ui's
+   TextInput, with an icon inside the input. */
+.auth-field__label {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-body-sm-size);
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+}
+
+.auth-field__control {
+  position: relative;
+}
+
+.auth-field__icon,
+.auth-field__toggle {
+  position: absolute;
+  top: calc(var(--control-height) / 2);
+  transform: translateY(-50%);
+  display: flex;
+  color: var(--steel);
+}
+
+.auth-field__icon {
+  left: var(--space-md);
+  pointer-events: none;
+}
+
+.auth-field__toggle {
+  right: var(--space-sm);
+  padding: var(--space-xs);
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* TextInput sets its padding inline, so making room for the icons needs
+   !important. */
+.auth-field__input--icon {
+  padding-left: calc(var(--space-md) + 18px + var(--space-sm)) !important;
+}
+
+.auth-field__input--toggle {
+  padding-right: calc(var(--space-sm) + 18px + var(--space-md)) !important;
+}
+
+/* Soft mint shapes in the right-hand corners */
+.auth-blob {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.auth-blob--top {
+  top: -120px;
+  right: -90px;
+  width: 360px;
+  height: 260px;
+  border-radius: 46% 54% 60% 40% / 40% 45% 55% 60%;
+  background: var(--teal-tint);
+}
+
+.auth-blob--top-inner {
+  top: -110px;
+  right: -110px;
+  width: 230px;
+  height: 230px;
+  border-radius: 50% 50% 40% 60% / 55% 45% 55% 45%;
+  background: var(--teal);
+  opacity: 0.85;
+}
+
+.auth-blob--bottom {
+  bottom: -110px;
+  right: -60px;
+  width: 300px;
+  height: 200px;
+  border-radius: 60% 40% 50% 50% / 55% 60% 40% 45%;
+  background: var(--teal-tint);
+}
+
+@media (max-width: 960px) {
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-hero {
+    display: none;
+  }
+
+  .auth-main__logo {
+    display: block;
+  }
+
+  .auth-main {
+    padding: var(--space-xl) var(--space-lg);
+  }
+
+  .auth-blob--top {
+    width: 200px;
+    height: 150px;
+    top: -80px;
+    right: -70px;
+  }
+
+  .auth-blob--top-inner {
+    width: 130px;
+    height: 130px;
+    top: -70px;
+    right: -70px;
+  }
+}

@@ -31,3 +31,9 @@
   margin: var(--space-xl) auto;
   text-align: left;
 }
+
+/* Always reserve room for the scrollbar, so content does not shift sideways
+   when a taller view (the sign-up form) makes the page scroll. */
+html {
+  scrollbar-gutter: stable;
+}

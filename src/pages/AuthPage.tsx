@@ -8,6 +8,7 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, Icon, Logo, Tag, TextInput } from '@cohortly/ui'
 import { api, ApiError, type User } from '../api'
 import heroArt from '../assets/illustrations/cohort-hero.webp'
+import welcomeArt from '../assets/illustrations/community.svg'
 import './AuthPage.css'
 
 export type AuthMode = 'Log in' | 'Sign up'
@@ -173,21 +174,34 @@ function AuthForm({ mode, setMode, invite, cohort, onSignedIn }: {
       <div style={{ display: 'grid', gap: 'var(--space-lg)', marginTop: 'var(--space-xl)' }}>
         {invite && cohort && <InviteBanner cohort={cohort} />}
 
-        {signup && !invite && (
-          <div>
-            <div className="auth-field__label">I want to</div>
-            <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-              <RoleOption icon="presentation" title="Teach" body="Schedule cohorts and share invite links." selected={role === 'teach'} onSelect={() => setRole('teach')} />
-              <RoleOption icon="graduation-cap" title="Learn" body="Join a cohort I've been invited to." selected={role === 'learn'} onSelect={() => setRole('learn')} />
+        {/* Both modes' extra content share one spot, so it's always as tall as
+            the sign-up fields and switching modes doesn't move anything. */}
+        <div className="auth-swap">
+          <div className="auth-swap__pane" data-active={signup} inert={!signup} aria-hidden={!signup}>
+            {!invite && (
+              <div>
+                <div className="auth-field__label">I want to</div>
+                <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+                  <RoleOption icon="presentation" title="Teach" body="Schedule cohorts and share invite links." selected={role === 'teach'} onSelect={() => setRole('teach')} />
+                  <RoleOption icon="graduation-cap" title="Learn" body="Join a cohort I've been invited to." selected={role === 'learn'} onSelect={() => setRole('learn')} />
+                </div>
+              </div>
+            )}
+            <FormField label="Full name" icon="user">
+              {(input) => <TextInput {...input} placeholder="Priya Raman" value={name} onChange={(e) => setName(e.target.value)} error={err('name')} autoComplete={signup ? 'name' : 'off'} />}
+            </FormField>
+          </div>
+
+          <div className="auth-swap__pane auth-swap__pane--fill" data-active={!signup} inert={signup} aria-hidden={signup}>
+            <div className="auth-welcome">
+              <img className="auth-welcome__art" src={welcomeArt} width={160} height={160} alt="" />
+              <div>
+                <div className="auth-welcome__title">Your cohorts are waiting</div>
+                <p className="auth-welcome__body">Sign in to see your upcoming sessions, catch up on the chat and pick up where you left off.</p>
+              </div>
             </div>
           </div>
-        )}
-
-        {signup && (
-          <FormField label="Full name" icon="user">
-            {(input) => <TextInput {...input} placeholder="Priya Raman" value={name} onChange={(e) => setName(e.target.value)} error={err('name')} autoComplete="name" />}
-          </FormField>
-        )}
+        </div>
 
         <FormField label="Email" icon="mail">
           {(input) => <TextInput {...input} type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={err('email')} autoComplete="email" />}

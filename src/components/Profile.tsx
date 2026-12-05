@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Button, TextInput } from '@cohortly/ui'
 import { useMutation, useQuery } from 'urql'
 import { graphql } from '../gql'
 
@@ -49,21 +50,19 @@ export function Profile() {
   }
 
   return (
-    <form className="profile" onSubmit={save}>
+    <form className="panel" onSubmit={save}>
       <h2>Profile</h2>
-      <p>{viewer.email}</p>
-      <label>
-        Name
-        <input value={name} onChange={(e) => setDraft(e.target.value)} placeholder="Your name" />
-      </label>
-      {fieldErrors.map((message) => (
-        <p key={message} role="alert">
-          {message}
-        </p>
-      ))}
-      <button type="submit" disabled={saving.fetching || draft === null}>
+      <TextInput label="Email" value={viewer.email} disabled />
+      <TextInput
+        label="Name"
+        value={name}
+        onChange={(e) => setDraft(e.target.value)}
+        placeholder="Your name"
+        error={fieldErrors.join(' ') || undefined}
+      />
+      <Button type="submit" disabled={saving.fetching || draft === null}>
         {saving.fetching ? 'Saving…' : 'Save'}
-      </button>
+      </Button>
     </form>
   )
 }

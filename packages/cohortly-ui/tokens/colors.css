@@ -1,0 +1,99 @@
+:root{
+  /* Brand — from the Cohortly people mark (assets/logo-mark.svg) and the live-learning mock */
+  --navy:#0e2550;          /* primary CTA + wordmark */
+  --navy-pressed:#091a3c;
+  --navy-deep:#06122b;
+  --teal:#2cb4a4;          /* logo, accent */
+  --teal-deep:#1d7f78;     /* accessible teal for text and icons on white (4.8:1) */
+  --teal-dark:#269f96;
+  --teal-tint:#dcf3f0;
+  --mint:#8dd9d1;
+  --blue:#2876b8;
+  --blue-light:#9bd9de;
+
+  --primary:var(--navy);
+  --primary-pressed:var(--navy-pressed);
+  --primary-deep:var(--navy-deep);
+  --on-primary:#ffffff;
+
+  --brand-navy:#0b1f45;     /* hero bands, video stage */
+  --brand-navy-deep:#06122b;
+  --brand-navy-mid:#1a3466;
+  --link-blue:#2876b8;
+  --link-blue-pressed:#1d5c91;
+
+  /* Spectrum — category accents */
+  --brand-orange:#dd5b00;
+  --brand-orange-deep:#793400;
+  --brand-pink:#ff64c8;
+  --brand-pink-deep:#a02e6d;
+  --brand-purple:#7b3ff2;
+  --brand-purple-300:#d6b6f6;
+  --brand-purple-800:#391c57;
+  --brand-teal:var(--teal);
+  --brand-green:#1aae39;
+  --brand-yellow:#f5d75e;
+  --brand-brown:#523410;
+
+  /* Card tints */
+  --card-tint-teal:var(--teal-tint);
+  --card-tint-peach:#ffe8d4;
+  --card-tint-rose:#fde0ec;
+  --card-tint-mint:#d9f3e1;
+  --card-tint-lavender:#e6e0f5;
+  --card-tint-sky:#dcecfa;
+  --card-tint-yellow:#fef7d6;
+  --card-tint-yellow-bold:#f9e79f;
+  --card-tint-cream:#f8f5e8;
+  --card-tint-gray:#eef2f5;
+
+  /* Surfaces — cool, matching the mock's blue-white */
+  --canvas:#ffffff;
+  --surface:#f2f6f9;
+  --surface-soft:#f7fafc;
+  --hairline:#e1e7ee;
+  --hairline-soft:#ecf0f4;
+  --hairline-strong:#c3cdd8;
+
+  /* Ink — cool navy-greys */
+  --ink-deep:#06122b;
+  --ink:#0e1c36;
+  --charcoal:#2b3a52;
+  --slate:#4e5d73;
+  --steel:#6b7a8f;
+  --stone:#9aa6b5;
+  --muted:#b9c2cd;
+  --on-dark:#ffffff;
+  --on-dark-muted:#a9b6c8;
+
+  /* Semantic */
+  --semantic-success:#1aae39;
+  --semantic-warning:#dd5b00;
+  --semantic-error:#d6293e;
+
+  /* Semantic aliases — prefer these in product code */
+  --text-primary:var(--ink);
+  --text-body:var(--charcoal);
+  --text-secondary:var(--slate);
+  --text-tertiary:var(--steel);
+  --text-muted:var(--stone);
+  --text-disabled:var(--muted);
+  --text-link:var(--link-blue);
+  --text-accent:var(--teal-deep);
+  --text-on-dark:var(--on-dark);
+  --text-on-dark-muted:var(--on-dark-muted);
+  --surface-page:var(--canvas);
+  --surface-card:var(--canvas);
+  --surface-sunken:var(--surface);
+  --surface-quiet:var(--surface-soft);
+  --surface-inverse:var(--brand-navy);
+  --border-default:var(--hairline);
+  --border-quiet:var(--hairline-soft);
+  --border-strong:var(--hairline-strong);
+  --action-primary-bg:var(--primary);
+  --action-primary-bg-pressed:var(--primary-pressed);
+  --action-primary-fg:var(--on-primary);
+  --action-disabled-bg:var(--hairline);
+  --action-disabled-fg:var(--muted);
+  --focus-ring:var(--blue);
+}

@@ -1,0 +1,26 @@
+:root{
+  --text-hero-size:80px;   --text-hero-lh:1.05;  --text-hero-ls:-2px;
+  --text-display-size:56px;--text-display-lh:1.10;--text-display-ls:-1px;
+  --text-h1-size:48px;     --text-h1-lh:1.15;    --text-h1-ls:-0.5px;
+  --text-h2-size:36px;     --text-h2-lh:1.20;    --text-h2-ls:-0.5px;
+  --text-h3-size:28px;     --text-h3-lh:1.25;    --text-h3-ls:0;
+  --text-h4-size:22px;     --text-h4-lh:1.30;    --text-h4-ls:0;
+  --text-h5-size:18px;     --text-h5-lh:1.40;    --text-h5-ls:0;
+  --text-subtitle-size:18px;--text-subtitle-lh:1.50;
+  --text-body-size:16px;   --text-body-lh:1.55;
+  --text-body-sm-size:14px;--text-body-sm-lh:1.50;
+  --text-caption-size:13px;--text-caption-lh:1.40;
+  --text-micro-size:12px;  --text-micro-lh:1.40;
+  --text-micro-upper-size:11px;--text-micro-upper-lh:1.40;--text-micro-upper-ls:1px;
+  --text-button-size:14px; --text-button-lh:1.30;
+
+  --weight-regular:400;
+  --weight-medium:500;
+  --weight-semibold:600;
+
+  /* Responsive hero ramp: 80 -> 56 -> 48 -> 36 */
+  --text-hero-size-desktop:72px;
+  --text-hero-size-tablet:56px;
+  --text-hero-size-mobile-lg:48px;
+  --text-hero-size-mobile:36px;
+}

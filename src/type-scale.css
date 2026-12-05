@@ -1,7 +1,7 @@
 /* Shrinks every @cohortly/ui text size by one factor. Change --type-scale
    to adjust them all; delete this file to go back to the package's sizes. */
 :root {
-  --type-scale: 0.7;
+  --type-scale: 0.85;
 
   --text-hero-size: calc(76px * var(--type-scale));
   --text-display-size: calc(56px * var(--type-scale));

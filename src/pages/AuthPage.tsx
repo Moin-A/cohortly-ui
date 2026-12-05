@@ -7,7 +7,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, Icon, Logo, Tag, TextInput } from '@cohortly/ui'
 import { api, ApiError, type User } from '../api'
-import heroArt from '../assets/illustrations/cohort-hero.svg?raw'
+import heroArt from '../assets/illustrations/cohort-hero.webp'
 import './AuthPage.css'
 
 export type AuthMode = 'Log in' | 'Sign up'
@@ -232,8 +232,7 @@ function AuthHero() {
       <p className="auth-hero__lead">
         Schedule sessions, take paid enrolments and learn together with in-session chat — all in one place.
       </p>
-      {/* Our own static SVG (src/assets/illustrations), inlined so its text uses the page font. */}
-      <div className="auth-hero__art" role="img" aria-label="A live cohort session with chat and a paid enrolment" dangerouslySetInnerHTML={{ __html: heroArt }} />
+      <img className="auth-hero__art" src={heroArt} width={798} height={594} alt="A live cohort session with chat and a paid enrolment" />
     </section>
   )
 }

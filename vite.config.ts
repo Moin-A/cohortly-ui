@@ -26,7 +26,6 @@ export default defineConfig({
       '/graphql': rails, // GraphQL (app data)
       '/cable': { ...rails, ws: true }, // Action Cable (call signalling)
       '/up': rails, // health check
-      '/icon.svg': rails, // the logo, served by the backend
       '/recordings': apiOnly,
       '/media_files': apiOnly,
     },

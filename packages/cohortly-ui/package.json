@@ -1,6 +1,6 @@
 {
   "name": "@cohortly/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Cohortly design system — tokens, styles and React components.",
   "type": "module",
   "main": "./dist/index.js",
@@ -21,6 +21,7 @@
     "tokens",
     "assets",
     "styles.css",
+    "examples",
     "README.md"
   ],
   "sideEffects": [

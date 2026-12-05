@@ -1,6 +1,7 @@
 import { BaseApi, type TokenResponse, type User } from '../BaseApi'
 
 export interface SignUpParams {
+  name?: string
   email: string
   password: string
   passwordConfirmation: string
@@ -19,8 +20,8 @@ export class AuthApi extends BaseApi {
     return this.start(await this.post<TokenResponse>('/api/session', { body: { email, password }, auth: false }))
   }
 
-  async signUp({ email, password, passwordConfirmation }: SignUpParams): Promise<User> {
-    const body = { email, password, password_confirmation: passwordConfirmation }
+  async signUp({ name, email, password, passwordConfirmation }: SignUpParams): Promise<User> {
+    const body = { name, email, password, password_confirmation: passwordConfirmation }
     return this.start(await this.post<TokenResponse>('/api/users', { body, auth: false }))
   }
 

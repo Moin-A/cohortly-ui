@@ -1,14 +1,48 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Button } from '@cohortly/ui'
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router'
 import { Provider } from 'urql'
+import { Button, Logo } from '@cohortly/ui'
 import { api, BaseApi, type User } from './api'
-import { BackendLogo } from './components/BackendLogo'
+import { BackendStatus } from './components/BackendStatus'
 import { Profile } from './components/Profile'
-import { SignIn } from './components/SignIn'
 import { createGraphqlClient } from './graphql/client'
+import { AuthScreen, type AuthMode } from './pages/AuthPage'
 import './App.css'
 
-function App() {
+// Where signing in lands.
+const HOME_PATH = '/'
+
+function Home({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <main className="app">
+      <header className="app-header">
+        <Logo size={24} />
+        <BackendStatus />
+        <Button variant="secondary" size="sm" onClick={onSignOut} style={{ marginLeft: 'auto' }}>
+          Sign out
+        </Button>
+      </header>
+      <Profile />
+    </main>
+  )
+}
+
+function AuthRoute({ mode, invite = false, onSignedIn }: { mode: AuthMode; invite?: boolean; onSignedIn: (user: User) => void }) {
+  const navigate = useNavigate()
+  return (
+    <AuthScreen
+      key={mode}
+      initialMode={mode}
+      invite={invite}
+      onSignedIn={(user) => {
+        onSignedIn(user)
+        navigate(HOME_PATH, { replace: true })
+      }}
+    />
+  )
+}
+
+function AppRoutes() {
   // undefined: still checking the refresh cookie; null: signed out.
   const [user, setUser] = useState<User | null | undefined>(undefined)
   const graphqlClient = useMemo(() => (user ? createGraphqlClient() : null), [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -23,25 +57,36 @@ function App() {
     setUser(null)
   }
 
+  if (user === undefined) return null
+
+  const signedIn = <Navigate to={HOME_PATH} replace />
   return (
-    <main className="app">
-      <header className="app-header">
-        <BackendLogo />
-        <h1>Cohortly</h1>
-        {user && (
-          <Button variant="secondary" size="sm" onClick={signOut}>
-            Sign out
-          </Button>
-        )}
-      </header>
-      {user === null && <SignIn onSignedIn={setUser} />}
-      {graphqlClient && (
-        <Provider value={graphqlClient}>
-          <Profile />
-        </Provider>
-      )}
-    </main>
+    <Routes>
+      <Route path="/login" element={user ? signedIn : <AuthRoute mode="Log in" onSignedIn={setUser} />} />
+      <Route path="/signup" element={user ? signedIn : <AuthRoute mode="Sign up" onSignedIn={setUser} />} />
+      {/* TODO: load the cohort by its code once cohorts exist, and join it after signing up. */}
+      <Route path="/invite/:code" element={user ? signedIn : <AuthRoute mode="Sign up" invite onSignedIn={setUser} />} />
+      <Route
+        path={HOME_PATH}
+        element={
+          user && graphqlClient ? (
+            <Provider value={graphqlClient}>
+              <Home onSignOut={signOut} />
+            </Provider>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route path="*" element={<Navigate to={HOME_PATH} replace />} />
+    </Routes>
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  )
+}

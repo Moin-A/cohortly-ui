@@ -5,10 +5,10 @@ export function LogoMark({
   style = {},
   ...rest
 }) {
-  const width = Math.round(height * 48 / 44);
+  const width = Math.round(height * 42 / 44);
   return /*#__PURE__*/React.createElement("svg", _extends({
     xmlns: "http://www.w3.org/2000/svg",
-    viewBox: "0 0 48 44",
+    viewBox: "0 0 42 44",
     width: width,
     height: height,
     role: "img",
@@ -24,19 +24,19 @@ export function LogoMark({
     r: "7",
     fill: "#9BD9DE"
   }), /*#__PURE__*/React.createElement("circle", {
-    cx: "34",
+    cx: "28",
     cy: "11",
     r: "9",
     fill: "#2CB4A4"
   }), /*#__PURE__*/React.createElement("rect", {
-    x: "23",
+    x: "17",
     y: "20",
     width: "24",
     height: "21",
     rx: "11",
     fill: "#8DD9D1"
   }), /*#__PURE__*/React.createElement("path", {
-    d: "M25 21Q34 15 40 22Q34 29 25 21Z",
+    d: "M19 21Q28 15 34 22Q28 29 19 21Z",
     fill: "#269F96"
   }), /*#__PURE__*/React.createElement("rect", {
     x: "1",
@@ -84,7 +84,6 @@ export function Logo({
     style: {
       marginTop: Math.round(size * 0.22),
       fontSize: Math.max(11, Math.round(size * 0.32)),
-      fontWeight: 'var(--weight-regular)',
       color: color ? 'inherit' : 'var(--steel)',
       opacity: color ? 0.7 : 1
     }

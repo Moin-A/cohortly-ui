@@ -122,7 +122,25 @@
 }
 
 .auth-field__control {
+  --auth-error-line: calc(var(--text-caption-size) * var(--text-caption-lh));
+
   position: relative;
+  /* Room for one line of error text, kept whether or not there is an error,
+     so a message appearing doesn't push the rest of the form down. */
+  padding-bottom: calc(var(--space-xxs) + var(--auth-error-line));
+}
+
+/* TextInput's error message (its only <span>, since we pass no label or
+   hint), placed in that reserved line. */
+.auth-field__control > label > span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: 0 !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .auth-field__icon,
@@ -166,7 +184,7 @@
 .auth-swap__pane {
   grid-area: 1 / 1;
   display: grid;
-  gap: var(--space-md);
+  gap: var(--space-xs); /* fields carry their own error line below them */
   align-content: start;
 }
 

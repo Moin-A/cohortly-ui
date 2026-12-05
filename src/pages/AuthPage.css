@@ -2,6 +2,10 @@
    from @cohortly/ui tokens. */
 
 .auth-page {
+  /* Slimmer inputs, tabs and button than the package's 46px, on this
+     screen only. The icons inside the inputs centre on this value too. */
+  --control-height: 40px;
+
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

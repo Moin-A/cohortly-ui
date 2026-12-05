@@ -1,35 +1,26 @@
 .app {
-  padding: 2rem;
+  padding: var(--space-xl);
 }
 
 .app-header {
   display: flex;
   align-items: center;
-  gap: 1rem;
-}
-
-.backend-logo {
-  position: relative;
-  display: flex;
+  gap: var(--space-sm);
 }
 
 .backend-status {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 14px;
-  height: 14px;
-  border: 2px solid #fff;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: #9ca3af; /* checking */
+  background: var(--steel); /* checking */
 }
 
 .backend-status--up {
-  background: #16a34a;
+  background: var(--semantic-success);
 }
 
 .backend-status--down {
-  background: #dc2626;
+  background: var(--semantic-error);
 }
 
 .panel {

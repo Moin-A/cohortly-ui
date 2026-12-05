@@ -41,6 +41,7 @@ export function SegmentedTabs({
         fontSize: 'var(--text-body-sm-size)',
         fontWeight: 'var(--weight-medium)',
         lineHeight: 'var(--text-body-sm-lh)',
+        whiteSpace: 'nowrap',
         cursor: 'pointer'
       }
     }, t);

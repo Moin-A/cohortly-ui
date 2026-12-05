@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
-import { LogoMark } from '@cohortly/ui'
 import { api } from '../api'
 
 const CHECK_EVERY_MS = 30_000
 
 type Status = 'checking' | 'up' | 'down'
 
-// The Cohortly mark (drawn inline by @cohortly/ui, so it shows even when the
-// backend is down), with a dot showing whether the backend answers /up.
-export function BackendLogo() {
+// A dot showing whether the backend answers /up.
+export function BackendStatus() {
   const [status, setStatus] = useState<Status>('checking')
 
   useEffect(() => {
@@ -22,10 +20,5 @@ export function BackendLogo() {
     }
   }, [])
 
-  return (
-    <div className="backend-logo" title={`Backend ${status}`}>
-      <LogoMark height={44} aria-label="Cohortly" />
-      <span className={`backend-status backend-status--${status}`} aria-label={`Backend ${status}`} />
-    </div>
-  )
+  return <span className={`backend-status backend-status--${status}`} title={`Backend ${status}`} aria-label={`Backend ${status}`} />
 }

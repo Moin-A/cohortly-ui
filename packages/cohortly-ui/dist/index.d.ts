@@ -33,13 +33,12 @@ export interface LogoProps {
   tagline?: boolean;
   /** Wordmark colour. Pass `var(--on-dark)` on navy bands; omit for the default ink. */
   color?: string;
+  /** Path prefix to reach the project root, e.g. "../../" from a nested page. */
+  base?: string;
   style?: React.CSSProperties;
 }
 export function Logo(props: LogoProps): React.ReactElement;
-export interface LogoMarkProps extends React.SVGProps<SVGSVGElement> {
-  /** Height in px; width follows the 48:44 ratio. */
-  height?: number;
-}
+export interface LogoMarkProps extends React.SVGProps<SVGSVGElement> { height?: number; }
 export function LogoMark(props: LogoMarkProps): React.ReactElement;
 
 // ComparisonTable
@@ -166,7 +165,7 @@ export function TextInput(props: TextInputProps): React.ReactElement;
 
 // Icon
 /**
- * Lucide glyph rendered through lucide-react; inherits any token colour.
+ * Lucide glyph inlined as SVG; strokes use currentColor so it inherits any token colour.
  */
 export interface IconProps {
   /** Lucide icon name, kebab-case (e.g. "chevron-down", "check", "sparkles"). */
@@ -211,7 +210,7 @@ export interface FooterColumn {
   links?: string[];
 }
 export interface FooterRegionProps {
-  /** @deprecated No longer needed — the mark is inlined. */
+  /** Path prefix to the project root so the logo mark resolves, e.g. "../../". */
   logoBase?: string;
   /** Up to six link columns. */
   columns?: FooterColumn[];
@@ -252,7 +251,7 @@ export function SegmentedTabs(props: SegmentedTabsProps): React.ReactElement;
  * Sticky 64px marketing nav — Cohortly lockup left, text links centre, navy CTA right.
  */
 export interface TopNavProps {
-  /** @deprecated No longer needed — the mark is inlined. */
+  /** Path prefix to the project root so the logo mark resolves, e.g. "../../". */
   logoBase?: string;
   links?: string[];
   activeLink?: string;

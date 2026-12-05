@@ -22,6 +22,7 @@ type Query = Record<string, string | number | boolean | undefined>
 export interface User {
   id: number
   email: string
+  name: string | null
 }
 
 export interface TokenResponse {

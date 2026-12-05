@@ -36,13 +36,15 @@ function RoleOption({ icon, title, body, selected, onSelect }: {
 }) {
   return (
     <button type="button" onClick={onSelect} aria-pressed={selected}
-      style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, textAlign: 'left', padding: 'var(--space-md)', borderRadius: 'var(--radius-md)', cursor: 'pointer',
+      style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', textAlign: 'left', padding: 'var(--space-sm) var(--space-md)', borderRadius: 'var(--radius-md)', cursor: 'pointer',
         background: selected ? 'var(--card-tint-teal)' : 'var(--canvas)',
         border: selected ? '2px solid var(--teal-deep)' : '1px solid var(--hairline-strong)',
         margin: selected ? 0 : 1 }}>
       <Icon name={icon} size={20} color={selected ? 'var(--teal-deep)' : 'var(--steel)'} />
-      <span style={{ fontSize: 'var(--text-body-sm-size)', fontWeight: 'var(--weight-semibold)', color: 'var(--ink)' }}>{title}</span>
-      <span style={{ fontSize: 'var(--text-caption-size)', lineHeight: 'var(--text-caption-lh)', color: 'var(--slate)' }}>{body}</span>
+      <span style={{ display: 'grid', minWidth: 0 }}>
+        <span style={{ fontSize: 'var(--text-body-sm-size)', fontWeight: 'var(--weight-semibold)', color: 'var(--ink)' }}>{title}</span>
+        <span style={{ fontSize: 'var(--text-caption-size)', lineHeight: 'var(--text-caption-lh)', color: 'var(--slate)' }}>{body}</span>
+      </span>
     </button>
   )
 }
@@ -171,7 +173,7 @@ function AuthForm({ mode, setMode, invite, cohort, onSignedIn }: {
         {signup ? 'Free for your first cohort of up to 10 learners.' : 'Sign in to your Cohortly account'}
       </p>
 
-      <div style={{ display: 'grid', gap: 'var(--space-lg)', marginTop: 'var(--space-xl)' }}>
+      <div style={{ display: 'grid', gap: 'var(--space-md)', marginTop: 'var(--space-lg)' }}>
         {invite && cohort && <InviteBanner cohort={cohort} />}
 
         {/* Both modes' extra content share one spot, so it's always as tall as
@@ -182,8 +184,8 @@ function AuthForm({ mode, setMode, invite, cohort, onSignedIn }: {
               <div>
                 <div className="auth-field__label">I want to</div>
                 <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-                  <RoleOption icon="presentation" title="Teach" body="Schedule cohorts and share invite links." selected={role === 'teach'} onSelect={() => setRole('teach')} />
-                  <RoleOption icon="graduation-cap" title="Learn" body="Join a cohort I've been invited to." selected={role === 'learn'} onSelect={() => setRole('learn')} />
+                  <RoleOption icon="presentation" title="Teach" body="Run cohorts, share invites" selected={role === 'teach'} onSelect={() => setRole('teach')} />
+                  <RoleOption icon="graduation-cap" title="Learn" body="Join a cohort I'm invited to" selected={role === 'learn'} onSelect={() => setRole('learn')} />
                 </div>
               </div>
             )}

@@ -1,0 +1,7 @@
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:var(--font-sans);font-size:var(--text-body-size);line-height:var(--text-body-lh);color:var(--text-primary);background:var(--surface-page);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{margin:0;font-weight:var(--weight-semibold);color:var(--text-primary)}
+p{margin:0}
+a{color:var(--text-link);text-decoration:none}
+a:hover{color:var(--link-blue-pressed);text-decoration:underline}
+button{font-family:inherit}

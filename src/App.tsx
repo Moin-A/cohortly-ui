@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Button } from '@cohortly/ui'
 import { Provider } from 'urql'
 import { api, BaseApi, type User } from './api'
 import { BackendLogo } from './components/BackendLogo'
@@ -28,9 +29,9 @@ function App() {
         <BackendLogo />
         <h1>Cohortly</h1>
         {user && (
-          <button type="button" onClick={signOut}>
+          <Button variant="secondary" size="sm" onClick={signOut}>
             Sign out
-          </button>
+          </Button>
         )}
       </header>
       {user === null && <SignIn onSignedIn={setUser} />}

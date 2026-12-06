@@ -1,5 +1,26 @@
+/* The page column every screen uses (landing, auth, dashboard): content
+   up to --page-max-width wide, centred, with --page-gutter at the sides. */
+:root {
+  --page-max-width: 1280px;
+  --page-gutter: var(--space-xxxl);
+}
+
+@media (max-width: 560px) {
+  :root {
+    --page-gutter: var(--space-lg);
+  }
+}
+
+.page-width {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
 .app {
-  padding: var(--space-xl);
+  padding-block: var(--space-xl);
 }
 
 .app-header {
@@ -30,10 +51,4 @@
   max-width: 22rem;
   margin: var(--space-xl) auto;
   text-align: left;
-}
-
-/* Always reserve room for the scrollbar, so content does not shift sideways
-   when a taller view (the sign-up form) makes the page scroll. */
-html {
-  scrollbar-gutter: stable;
 }

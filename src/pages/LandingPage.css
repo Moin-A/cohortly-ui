@@ -14,15 +14,8 @@
   flex-direction: column;
 }
 
-.landing-header,
-.landing-hero,
-.landing-features {
-  box-sizing: border-box;
-  width: 100%; /* auto margins in a flex column would shrink them to fit */
-  max-width: var(--page-max-width);
-  margin: 0 auto;
-  padding-inline: var(--page-gutter);
-}
+/* The header, hero and feature grid use the shared page column
+   (.page-width in App.css), the same container as the auth screen. */
 
 /* Header */
 .landing-header {
@@ -108,16 +101,15 @@
 
 /* Feature band */
 .landing-features {
-  display: grid;
   flex: 1; /* the white band runs to the bottom of the window */
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-content: start;
-  gap: var(--space-xxl);
-  max-width: none;
-  /* full-width band, content kept within the same 1280px as the rest */
-  padding-inline: max(var(--page-gutter), (100% - var(--page-max-width)) / 2 + var(--page-gutter));
   padding-block: var(--space-xxl) var(--space-section);
-  background: var(--canvas);
+  background: var(--canvas); /* full width; the grid inside is .page-width */
+}
+
+.landing-features__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xxl);
   text-align: center;
 }
 
@@ -157,7 +149,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .landing-features {
+  .landing-features__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -177,7 +169,7 @@
     letter-spacing: var(--text-display-ls);
   }
 
-  .landing-features {
+  .landing-features__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

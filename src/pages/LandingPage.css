@@ -1,12 +1,6 @@
 /* Landing page (LandingPage.tsx). Colours, sizes and spacing come from
    @cohortly/ui tokens. */
 
-/* The scrollbar gutter reserved in App.css (for the auth form) would show
-   as a strip beside the full-width feature band. */
-html:has(.landing) {
-  scrollbar-gutter: auto;
-}
-
 .landing {
   display: flex;
   flex-direction: column;
@@ -25,9 +19,9 @@ html:has(.landing) {
 .landing-features {
   box-sizing: border-box;
   width: 100%; /* auto margins in a flex column would shrink them to fit */
-  max-width: 1280px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
-  padding-inline: var(--space-xxxl);
+  padding-inline: var(--page-gutter);
 }
 
 /* Header */
@@ -121,7 +115,7 @@ html:has(.landing) {
   gap: var(--space-xxl);
   max-width: none;
   /* full-width band, content kept within the same 1280px as the rest */
-  padding-inline: max(var(--space-xxxl), (100% - 1280px) / 2 + var(--space-xxxl));
+  padding-inline: max(var(--page-gutter), (100% - var(--page-max-width)) / 2 + var(--page-gutter));
   padding-block: var(--space-xxl) var(--space-section);
   background: var(--canvas);
   text-align: center;
@@ -173,12 +167,6 @@ html:has(.landing) {
 }
 
 @media (max-width: 560px) {
-  .landing-header,
-  .landing-hero,
-  .landing-features {
-    padding-inline: var(--space-lg);
-  }
-
   .landing-nav__link {
     display: none; /* Get Started's screen has a Sign in tab */
   }

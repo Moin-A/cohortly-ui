@@ -15,7 +15,7 @@ const HOME_PATH = '/'
 
 function Home({ onSignOut }: { onSignOut: () => void }) {
   return (
-    <main className="app">
+    <main className="app page-width">
       <header className="app-header">
         <Logo size={24} />
         <BackendStatus />

@@ -245,7 +245,7 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
 function AuthHero() {
   return (
     <section className="auth-hero">
-      <Link to="/" aria-label="Cohortly home" style={{ alignSelf: 'flex-start' }}><Logo size={28} /></Link>
+      <Link to="/" aria-label="Cohortly home" style={{ alignSelf: 'flex-start' }}><Logo size={32} /></Link>
       <h2 className="auth-hero__title">Run and grow cohort‑based courses</h2>
       <p className="auth-hero__lead">
         Schedule sessions, take paid enrolments and learn together with in-session chat — all in one place.
@@ -269,13 +269,15 @@ export function AuthScreen({ initialMode = 'Log in', initialRole, invite = false
       <span className="auth-blob auth-blob--top" />
       <span className="auth-blob auth-blob--top-inner" />
       <span className="auth-blob auth-blob--bottom" />
-      <AuthHero />
-      <main className="auth-main">
-        <div className="auth-main__inner">
-          <div className="auth-main__logo"><Link to="/" aria-label="Cohortly home"><Logo size={24} /></Link></div>
-          <AuthForm mode={mode} setMode={setMode} initialRole={initialRole} invite={invite} cohort={cohort} onSignedIn={onSignedIn} />
-        </div>
-      </main>
+      <div className="auth-page__columns page-width">
+        <AuthHero />
+        <main className="auth-main">
+          <div className="auth-main__inner">
+            <div className="auth-main__logo"><Link to="/" aria-label="Cohortly home"><Logo size={32} /></Link></div>
+            <AuthForm mode={mode} setMode={setMode} initialRole={initialRole} invite={invite} cohort={cohort} onSignedIn={onSignedIn} />
+          </div>
+        </main>
+      </div>
     </div>
   )
 }

@@ -7,11 +7,19 @@
   --control-height: 40px;
 
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100vh;
   overflow: hidden;
   background: var(--surface-page); /* same as the landing page */
+}
+
+/* The two columns sit in the shared page column (.page-width), so the
+   logo and the form line up with the landing page's logo and Get Started. */
+.auth-page__columns {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-xxxl);
 }
 
 /* Left: pitch and illustration */
@@ -20,7 +28,8 @@
   flex-direction: column;
   gap: var(--space-lg);
   height: 100vh; /* the illustration shrinks to fit short screens */
-  padding: var(--space-xl) var(--space-xxxl);
+  box-sizing: border-box;
+  padding-block: var(--space-xl);
 }
 
 .auth-hero__title {
@@ -54,7 +63,7 @@
 .auth-main {
   position: relative;
   z-index: 1;
-  padding: var(--space-xl) var(--space-xxxl) var(--space-md);
+  padding-block: var(--space-xl) var(--space-md);
 }
 
 /* Pinned to the top, level with the logo, not centred: switching between
@@ -62,7 +71,7 @@
 .auth-main__inner {
   width: 100%;
   max-width: 440px;
-  margin: 0 auto;
+  margin-left: auto; /* right edge on the column's edge, like Get Started */
 }
 
 .auth-main__logo {
@@ -261,8 +270,12 @@
 }
 
 @media (max-width: 960px) {
-  .auth-page {
+  .auth-page__columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-main__inner {
+    margin-left: 0;
   }
 
   .auth-hero {
@@ -273,9 +286,6 @@
     display: block;
   }
 
-  .auth-main {
-    padding: var(--space-xl) var(--space-lg);
-  }
 
   .auth-blob--top {
     width: 200px;

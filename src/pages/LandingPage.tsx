@@ -33,7 +33,7 @@ function useRouteLink(to: string) {
 function LandingHeader() {
   const getStarted = useRouteLink(SIGN_UP)
   return (
-    <header className="landing-header">
+    <header className="landing-header page-width">
       <Link to="/" aria-label="Cohortly home"><Logo size={32} /></Link>
       <nav className="landing-nav">
         <Link className="landing-nav__link" to={TEACH}>For Instructors</Link>
@@ -49,7 +49,7 @@ function Hero() {
   const teach = useRouteLink(TEACH)
   const learn = useRouteLink(LEARN)
   return (
-    <section className="landing-hero">
+    <section className="landing-hero page-width">
       <div className="landing-hero__copy">
         <p className="landing-hero__eyebrow">Teach <span aria-hidden="true">·</span> Learn <span aria-hidden="true">·</span> Grow</p>
         <h1 className="landing-hero__title">
@@ -73,15 +73,17 @@ function Hero() {
 function Features() {
   return (
     <section className="landing-features" aria-label="Features">
-      {FEATURES.map((f) => (
-        <div key={f.title} className="landing-feature">
-          <span className="landing-feature__icon" style={{ background: f.tint }}>
-            <Icon name={f.icon} size={26} color={f.color} />
-          </span>
-          <h2 className="landing-feature__title">{f.title}</h2>
-          <p className="landing-feature__body">{f.body}</p>
-        </div>
-      ))}
+      <div className="landing-features__grid page-width">
+        {FEATURES.map((f) => (
+          <div key={f.title} className="landing-feature">
+            <span className="landing-feature__icon" style={{ background: f.tint }}>
+              <Icon name={f.icon} size={26} color={f.color} />
+            </span>
+            <h2 className="landing-feature__title">{f.title}</h2>
+            <p className="landing-feature__body">{f.body}</p>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }

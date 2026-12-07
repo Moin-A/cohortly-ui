@@ -11,6 +11,13 @@
   }
 }
 
+/* Always keep room for a scrollbar (where the system shows one), so every
+   page has the same usable width whether or not it is tall enough to scroll.
+   Otherwise the page column shifts sideways between pages and window heights. */
+html {
+  scrollbar-gutter: stable;
+}
+
 .page-width {
   box-sizing: border-box;
   width: 100%;

@@ -5,8 +5,8 @@
 // Teach/Learn choice isn't saved (no roles yet), and the invite banner only
 // shows when there's a real cohort to describe.
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
-import { Button, Icon, Logo, Tag, TextInput } from '@cohortly/ui'
+import { Button, Icon, Tag, TextInput } from '@cohortly/ui'
+import { SiteHeader } from '../components/SiteHeader'
 import { api, ApiError, type User } from '../api'
 import heroArt from '../assets/illustrations/cohort-hero.webp'
 import welcomeArt from '../assets/illustrations/community.svg'
@@ -28,24 +28,21 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // older accounts may have shorter ones.
 const MIN_PASSWORD_LENGTH = 8
 
-function RoleOption({ icon, title, body, selected, onSelect }: {
+// One line, as tall as a field, to keep the sign-up form short.
+function RoleOption({ icon, title, selected, onSelect }: {
   icon: string
   title: string
-  body: string
   selected: boolean
   onSelect: () => void
 }) {
   return (
     <button type="button" onClick={onSelect} aria-pressed={selected}
-      style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', textAlign: 'left', padding: 'var(--space-sm) var(--space-md)', borderRadius: 'var(--radius-md)', cursor: 'pointer',
+      style={{ flex: 1, minWidth: 0, height: 'var(--control-height)', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-xs)', padding: '0 var(--space-md)', borderRadius: 'var(--radius-md)', cursor: 'pointer',
         background: selected ? 'var(--card-tint-teal)' : 'var(--canvas)',
         border: selected ? '2px solid var(--teal-deep)' : '1px solid var(--hairline-strong)',
         margin: selected ? 0 : 1 }}>
-      <Icon name={icon} size={20} color={selected ? 'var(--teal-deep)' : 'var(--steel)'} />
-      <span style={{ display: 'grid', minWidth: 0 }}>
-        <span style={{ fontSize: 'var(--text-body-sm-size)', fontWeight: 'var(--weight-semibold)', color: 'var(--ink)' }}>{title}</span>
-        <span style={{ fontSize: 'var(--text-caption-size)', lineHeight: 'var(--text-caption-lh)', color: 'var(--slate)' }}>{body}</span>
-      </span>
+      <Icon name={icon} size={18} color={selected ? 'var(--teal-deep)' : 'var(--steel)'} />
+      <span style={{ fontSize: 'var(--text-body-sm-size)', fontWeight: 'var(--weight-semibold)', color: 'var(--ink)' }}>{title}</span>
     </button>
   )
 }
@@ -186,8 +183,8 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
               <div>
                 <div className="auth-field__label">I want to</div>
                 <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-                  <RoleOption icon="presentation" title="Teach" body="Run cohorts, share invites" selected={role === 'teach'} onSelect={() => setRole('teach')} />
-                  <RoleOption icon="graduation-cap" title="Learn" body="Join a cohort I'm invited to" selected={role === 'learn'} onSelect={() => setRole('learn')} />
+                  <RoleOption icon="presentation" title="Teach" selected={role === 'teach'} onSelect={() => setRole('teach')} />
+                  <RoleOption icon="graduation-cap" title="Learn" selected={role === 'learn'} onSelect={() => setRole('learn')} />
                 </div>
               </div>
             )}
@@ -232,11 +229,10 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
           {busy ? 'One moment…' : signup ? (invite ? 'Create account and join' : 'Create account') : invite ? 'Sign in and join' : 'Sign in'}
         </Button>
 
-        {signup && (
-          <p style={{ fontSize: 'var(--text-caption-size)', lineHeight: 'var(--text-caption-lh)', color: 'var(--steel)' }}>
-            By creating an account you agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.
-          </p>
-        )}
+        {/* On both forms, so they stay the same height and the centred form doesn't shift. */}
+        <p style={{ fontSize: 'var(--text-caption-size)', lineHeight: 'var(--text-caption-lh)', color: 'var(--steel)' }}>
+          By {signup ? 'creating an account' : 'signing in'} you agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.
+        </p>
       </div>
     </form>
   )
@@ -245,7 +241,6 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
 function AuthHero() {
   return (
     <section className="auth-hero">
-      <Link to="/" aria-label="Cohortly home" style={{ alignSelf: 'flex-start' }}><Logo size={32} /></Link>
       <h2 className="auth-hero__title">Run and grow cohort‑based courses</h2>
       <p className="auth-hero__lead">
         Schedule sessions, take paid enrolments and learn together with in-session chat — all in one place.
@@ -266,14 +261,11 @@ export function AuthScreen({ initialMode = 'Log in', initialRole, invite = false
   const [mode, setMode] = useState<AuthMode>(initialMode)
   return (
     <div className="auth-page">
-      <span className="auth-blob auth-blob--top" />
-      <span className="auth-blob auth-blob--top-inner" />
-      <span className="auth-blob auth-blob--bottom" />
+      <SiteHeader />
       <div className="auth-page__columns page-width">
         <AuthHero />
         <main className="auth-main">
           <div className="auth-main__inner">
-            <div className="auth-main__logo"><Link to="/" aria-label="Cohortly home"><Logo size={32} /></Link></div>
             <AuthForm mode={mode} setMode={setMode} initialRole={initialRole} invite={invite} cohort={cohort} onSignedIn={onSignedIn} />
           </div>
         </main>

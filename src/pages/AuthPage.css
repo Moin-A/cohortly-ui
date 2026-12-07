@@ -4,24 +4,23 @@
 .auth-page {
   /* Slimmer inputs, tabs and button than the package's 46px, on this
      screen only. The icons inside the inputs centre on this value too. */
-  --control-height: 40px;
+  --control-height: 36px;
 
-  position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  overflow: hidden;
   background: var(--surface-page); /* same as the landing page */
 }
 
-/* The two columns sit in the shared page column (.page-width), so the
-   logo and the form line up with the landing page's logo and Get Started. */
+/* Below the shared header (SiteHeader), the same two columns as the
+   landing hero (.landing-hero in LandingPage.css), in the same page column. */
 .auth-page__columns {
-  position: relative;
-  z-index: 1;
+  flex: 1;
   display: grid;
-  /* Same columns as the landing hero (LandingPage.css), so the form is
-     exactly as wide as the landing page's hero image. */
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
   gap: var(--space-xxl);
+  padding-block: 0 var(--space-xl);
 }
 
 /* Left: pitch and illustration */
@@ -29,14 +28,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
-  height: 100vh; /* the illustration shrinks to fit short screens */
-  box-sizing: border-box;
-  padding-block: var(--space-xl);
 }
 
 .auth-hero__title {
   max-width: 560px;
-  margin-top: var(--space-md);
   font-size: var(--text-h1-size);
   line-height: var(--text-h1-lh);
   letter-spacing: var(--text-h1-ls);
@@ -53,30 +48,26 @@
 
 .auth-hero__art {
   display: block;
-  flex: 0 1 auto;
-  min-height: 0;
   width: 100%;
   max-width: 600px;
+  height: auto;
+  /* Shrinks on short windows so the page fits without scrolling:
+     header + title + lead take about 340px. */
+  max-height: calc(100vh - 340px);
   object-fit: contain;
   object-position: left top;
 }
 
 /* Right: the form */
 .auth-main {
-  position: relative;
-  z-index: 1;
-  padding-block: var(--space-xl) var(--space-md);
+  display: flex;
+  justify-content: center;
 }
 
-/* Pinned to the top, level with the logo, not centred: switching between
-   sign in and the longer sign-up form then doesn't move it. */
 .auth-main__inner {
-  width: 100%; /* fills the column, like the landing hero image */
-}
-
-.auth-main__logo {
-  display: none; /* shown on narrow screens, where the hero is hidden */
-  margin-bottom: var(--space-xl);
+  /* A narrow, simple form, centred in its column. */
+  width: 100%;
+  max-width: 340px;
 }
 
 /* Sign in / Sign up switch */
@@ -106,7 +97,7 @@
 }
 
 .auth-title {
-  margin-top: var(--space-lg);
+  margin-top: var(--space-md);
   font-size: var(--text-h2-size);
   line-height: var(--text-h2-lh);
   letter-spacing: var(--text-h2-ls);
@@ -234,71 +225,25 @@
   color: var(--slate);
 }
 
-/* Soft mint shapes in the right-hand corners */
-.auth-blob {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-}
+/* Short laptop windows (e.g. 1366x768): tighten so the whole form fits
+   without scrolling. */
+@media (max-height: 760px) {
+  .auth-page .site-header {
+    padding-block: var(--space-md);
+  }
 
-.auth-blob--top {
-  top: -120px;
-  right: -90px;
-  width: 360px;
-  height: 260px;
-  border-radius: 46% 54% 60% 40% / 40% 45% 55% 60%;
-  background: var(--teal-tint);
-}
-
-.auth-blob--top-inner {
-  top: -110px;
-  right: -110px;
-  width: 230px;
-  height: 230px;
-  border-radius: 50% 50% 40% 60% / 55% 45% 55% 45%;
-  background: var(--teal);
-  opacity: 0.85;
-}
-
-.auth-blob--bottom {
-  bottom: -110px;
-  right: -60px;
-  width: 300px;
-  height: 200px;
-  border-radius: 60% 40% 50% 50% / 55% 60% 40% 45%;
-  background: var(--teal-tint);
+  .auth-page__columns {
+    padding-bottom: var(--space-xs);
+  }
 }
 
 @media (max-width: 960px) {
   .auth-page__columns {
     grid-template-columns: minmax(0, 1fr);
+    align-items: start;
   }
 
   .auth-hero {
     display: none;
-  }
-
-  .auth-main__inner {
-    max-width: 560px; /* one column: don't stretch across a tablet */
-    margin-inline: auto;
-  }
-
-  .auth-main__logo {
-    display: block;
-  }
-
-
-  .auth-blob--top {
-    width: 200px;
-    height: 150px;
-    top: -80px;
-    right: -70px;
-  }
-
-  .auth-blob--top-inner {
-    width: 130px;
-    height: 130px;
-    top: -70px;
-    right: -70px;
   }
 }

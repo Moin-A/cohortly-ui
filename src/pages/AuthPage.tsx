@@ -143,6 +143,11 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
   }
   const valid = !errors.name && !errors.email && !errors.password
   const err = (field: Field) => serverErrors[field] || (touched ? errors[field] : '') || undefined
+  // Shown together under the form (TextInput still turns the field red).
+  const messages = (['name', 'email', 'password'] as Field[])
+    .filter((f) => signup || f !== 'name')
+    .map((f) => err(f))
+    .filter(Boolean) as string[]
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -164,15 +169,15 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form className="auth-form" onSubmit={submit} noValidate>
       <AuthTabs mode={mode} onChange={switchMode} />
 
-      <h1 className="auth-title">{signup ? 'Create your account' : 'Welcome back'}</h1>
+      <h1 className="auth-title">{signup ? 'Create an account' : 'Welcome back'}</h1>
       <p className="auth-subtitle">
-        {signup ? 'Free for your first cohort of up to 10 learners.' : 'Sign in to your Cohortly account'}
+        {signup ? 'Get started with Cohortly.' : 'Sign in to your Cohortly account.'}
       </p>
 
-      <div style={{ display: 'grid', gap: 'var(--space-xs)', marginTop: 'var(--space-lg)' }}>
+      <div style={{ display: 'grid', gap: 'var(--space-md)', marginTop: 'var(--space-lg)' }}>
         {invite && cohort && <InviteBanner cohort={cohort} />}
 
         {/* Both modes' extra content share one spot, so it's always as tall as
@@ -181,15 +186,15 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
           <div className="auth-swap__pane" data-active={signup} inert={!signup} aria-hidden={!signup}>
             {!invite && (
               <div>
-                <div className="auth-field__label">I want to</div>
+                <div className="auth-field__label">Joining as</div>
                 <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-                  <RoleOption icon="presentation" title="Teach" selected={role === 'teach'} onSelect={() => setRole('teach')} />
-                  <RoleOption icon="graduation-cap" title="Learn" selected={role === 'learn'} onSelect={() => setRole('learn')} />
+                  <RoleOption icon="presentation" title="Teacher" selected={role === 'teach'} onSelect={() => setRole('teach')} />
+                  <RoleOption icon="graduation-cap" title="Student" selected={role === 'learn'} onSelect={() => setRole('learn')} />
                 </div>
               </div>
             )}
             <FormField label="Full name" icon="user">
-              {(input) => <TextInput {...input} placeholder="Priya Raman" value={name} onChange={(e) => setName(e.target.value)} error={err('name')} autoComplete={signup ? 'name' : 'off'} />}
+              {(input) => <TextInput {...input} placeholder="Enter your full name" value={name} onChange={(e) => setName(e.target.value)} error={err('name')} autoComplete={signup ? 'name' : 'off'} />}
             </FormField>
           </div>
 
@@ -197,8 +202,8 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
             <div className="auth-welcome">
               <img className="auth-welcome__art" src={welcomeArt} width={160} height={160} alt="" />
               <div>
-                <div className="auth-welcome__title">Your cohorts are waiting</div>
-                <p className="auth-welcome__body">Sign in to see your upcoming sessions, catch up on the chat and pick up where you left off.</p>
+                <div className="auth-welcome__title">Your cohorts are waiting.</div>
+                <p className="auth-welcome__body">Pick up where you left off.</p>
               </div>
             </div>
           </div>
@@ -218,7 +223,7 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
           }
         >
           {(input) => (
-            <TextInput {...input} type={show ? 'text' : 'password'} placeholder={signup ? `At least ${MIN_PASSWORD_LENGTH} characters` : 'Enter your password'}
+            <TextInput {...input} type={show ? 'text' : 'password'} placeholder={signup ? `At least ${MIN_PASSWORD_LENGTH} characters` : 'Enter password'}
               value={password} onChange={(e) => setPassword(e.target.value)} error={err('password')}
               autoComplete={signup ? 'new-password' : 'current-password'} />
           )}
@@ -229,11 +234,18 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
           {busy ? 'One moment…' : signup ? (invite ? 'Create account and join' : 'Create account') : invite ? 'Sign in and join' : 'Sign in'}
         </Button>
 
-        {/* On both forms, so they stay the same height and the centred form doesn't shift. */}
-        <p style={{ fontSize: 'var(--text-caption-size)', lineHeight: 'var(--text-caption-lh)', color: 'var(--steel)' }}>
-          By {signup ? 'creating an account' : 'signing in'} you agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.
+        <p className="auth-terms">
+          By continuing, you agree to our <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.
         </p>
       </div>
+
+      {/* Hangs below the form, outside the layout, so errors appearing
+          don't make the centred form move. */}
+      <ul className="auth-errors" role="alert">
+        {messages.map((m) => (
+          <li key={m}><Icon name="circle-x" size={14} />{m}</li>
+        ))}
+      </ul>
     </form>
   )
 }

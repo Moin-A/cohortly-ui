@@ -122,25 +122,13 @@
 }
 
 .auth-field__control {
-  --auth-error-line: calc(var(--text-caption-size) * var(--text-caption-lh));
-
   position: relative;
-  /* Room for one line of error text, kept whether or not there is an error,
-     so a message appearing doesn't push the rest of the form down. */
-  padding-bottom: calc(var(--space-xxs) + var(--auth-error-line));
 }
 
-/* TextInput's error message (its only <span>, since we pass no label or
-   hint), placed in that reserved line. */
+/* TextInput's own message under the field: hidden, because the messages
+   are listed together under the form (.auth-errors). The red border stays. */
 .auth-field__control > label > span {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  margin: 0 !important;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: none !important; /* beats the package's inline display: block */
 }
 
 .auth-field__icon,
@@ -184,7 +172,7 @@
 .auth-swap__pane {
   grid-area: 1 / 1;
   display: grid;
-  gap: var(--space-xs); /* fields carry their own error line below them */
+  gap: var(--space-md);
   align-content: start;
 }
 
@@ -207,7 +195,7 @@
 
 .auth-welcome__art {
   flex: none;
-  width: 120px;
+  width: 80px;
   height: auto;
 }
 
@@ -223,6 +211,47 @@
   font-size: var(--text-body-sm-size);
   line-height: var(--text-body-sm-lh);
   color: var(--slate);
+}
+
+.auth-terms {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-lh);
+  color: var(--steel);
+}
+
+.auth-terms a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* Validation and server errors, listed under the form */
+.auth-form {
+  position: relative;
+}
+
+.auth-errors {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: var(--space-xxs);
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-errors li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-lh);
+  color: var(--semantic-error);
+}
+
+.auth-errors li svg {
+  flex: none;
 }
 
 /* Short laptop windows (e.g. 1366x768): tighten so the whole form fits

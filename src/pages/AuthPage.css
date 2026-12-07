@@ -263,18 +263,6 @@
   flex: none;
 }
 
-/* Short laptop windows (e.g. 1366x768): tighten so the whole form fits
-   without scrolling. */
-@media (max-height: 760px) {
-  .auth-page .site-header {
-    padding-block: var(--space-md);
-  }
-
-  .auth-page__columns {
-    padding-bottom: var(--space-xs);
-  }
-}
-
 @media (max-width: 960px) {
   .auth-page__columns {
     grid-template-columns: minmax(0, 1fr);

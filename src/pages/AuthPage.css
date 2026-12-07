@@ -18,8 +18,10 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-xxxl);
+  /* Same columns as the landing hero (LandingPage.css), so the form is
+     exactly as wide as the landing page's hero image. */
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-xxl);
 }
 
 /* Left: pitch and illustration */
@@ -69,9 +71,7 @@
 /* Pinned to the top, level with the logo, not centred: switching between
    sign in and the longer sign-up form then doesn't move it. */
 .auth-main__inner {
-  width: 100%;
-  max-width: 440px;
-  margin-left: auto; /* right edge on the column's edge, like Get Started */
+  width: 100%; /* fills the column, like the landing hero image */
 }
 
 .auth-main__logo {
@@ -274,12 +274,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .auth-main__inner {
-    margin-left: 0;
-  }
-
   .auth-hero {
     display: none;
+  }
+
+  .auth-main__inner {
+    max-width: 560px; /* one column: don't stretch across a tablet */
+    margin-inline: auto;
   }
 
   .auth-main__logo {

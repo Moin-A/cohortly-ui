@@ -177,7 +177,7 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
         {signup ? 'Get started with Cohortly.' : 'Sign in to your Cohortly account.'}
       </p>
 
-      <div style={{ display: 'grid', gap: 'var(--space-md)', marginTop: 'var(--space-lg)' }}>
+      <div className="auth-form__fields">
         {invite && cohort && <InviteBanner cohort={cohort} />}
 
         {/* Both modes' extra content share one spot, so it's always as tall as

@@ -1,15 +1,9 @@
 // Landing page for signed-out visitors at /. Every call to action opens the
 // auth screen; "Start teaching" and "Join a cohort" preselect the role.
-import type { MouseEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { Button, Icon, Logo } from '@cohortly/ui'
+import { Button, Icon } from '@cohortly/ui'
+import { LEARN, SiteHeader, TEACH, useRouteLink } from '../components/SiteHeader'
 import heroArt from '../assets/illustrations/landing-hero.webp'
 import './LandingPage.css'
-
-const SIGN_UP = '/signup'
-const LOG_IN = '/login'
-const TEACH = `${SIGN_UP}?role=teach`
-const LEARN = `${SIGN_UP}?role=learn`
 
 const FEATURES = [
   { icon: 'calendar', tint: 'var(--card-tint-mint)', color: 'var(--teal-deep)', title: 'Schedule cohorts', body: 'Set times, topics and pricing for your sessions.' },
@@ -17,33 +11,6 @@ const FEATURES = [
   { icon: 'message-square-more', tint: 'var(--card-tint-lavender)', color: 'var(--brand-purple)', title: 'In-session chat', body: 'Keep the conversation going in real time.' },
   { icon: 'shield-check', tint: 'var(--card-tint-mint)', color: 'var(--brand-green)', title: 'Isolated orgs', body: 'Your data stays private and separate from other instructors.' },
 ]
-
-// A package Button that navigates inside the app instead of reloading the page.
-function useRouteLink(to: string) {
-  const navigate = useNavigate()
-  return {
-    href: to,
-    onClick: (event: MouseEvent) => {
-      event.preventDefault()
-      navigate(to)
-    },
-  }
-}
-
-function LandingHeader() {
-  const getStarted = useRouteLink(SIGN_UP)
-  return (
-    <header className="landing-header page-width">
-      <Link to="/" aria-label="Cohortly home"><Logo size={32} /></Link>
-      <nav className="landing-nav">
-        <Link className="landing-nav__link" to={TEACH}>For Instructors</Link>
-        <Link className="landing-nav__link" to={LEARN}>For Learners</Link>
-        <Link className="landing-nav__link" to={LOG_IN}>Log in</Link>
-        <Button variant="primary" {...getStarted}>Get Started</Button>
-      </nav>
-    </header>
-  )
-}
 
 function Hero() {
   const teach = useRouteLink(TEACH)
@@ -91,7 +58,7 @@ function Features() {
 export function LandingPage() {
   return (
     <div className="landing">
-      <LandingHeader />
+      <SiteHeader />
       <main>
         <Hero />
         <Features />

@@ -14,35 +14,8 @@
   flex-direction: column;
 }
 
-/* The header, hero and feature grid use the shared page column
+/* The header (SiteHeader), hero and feature grid use the shared page column
    (.page-width in App.css), the same container as the auth screen. */
-
-/* Header */
-.landing-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xl);
-  padding-block: var(--space-xl);
-}
-
-.landing-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xxl);
-}
-
-.landing-nav__link {
-  white-space: nowrap;
-  color: var(--ink);
-  font-size: var(--text-body-size);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-}
-
-.landing-nav__link:hover {
-  color: var(--teal-deep);
-}
 
 /* Hero */
 .landing-hero {
@@ -152,17 +125,9 @@
   .landing-features__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .landing-nav__link:not([href='/login']) {
-    display: none; /* keep Log in and Get Started on small screens */
-  }
 }
 
 @media (max-width: 560px) {
-  .landing-nav__link {
-    display: none; /* Get Started's screen has a Sign in tab */
-  }
-
   .landing-hero__title {
     font-size: var(--text-display-size);
     line-height: var(--text-display-lh);

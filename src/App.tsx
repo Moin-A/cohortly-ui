@@ -1,61 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router'
 import { Provider } from 'urql'
-import { Button, Logo } from '@cohortly/ui'
 import { api, BaseApi, type User } from './api'
-import { BackendStatus } from './components/BackendStatus'
-import { Profile } from './components/Profile'
+import { AppShell } from './components/AppShell'
 import { createGraphqlClient } from './graphql/client'
-import { useCohortChannel, type CohortEvent } from './hooks/useCohortChannel'
 import { AuthScreen, type AuthMode, type Role } from './pages/AuthPage'
+import { DashboardPage } from './pages/DashboardPage'
 import { LandingPage } from './pages/LandingPage'
 import './App.css'
 
 // Where signing in lands.
 const HOME_PATH = '/'
 
-// Example of useCohortChannel until there's a cohort page: open /?cohort=<id>
-// while signed in as that cohort's teacher or an enrolled student, and the
-// events Rails broadcasts to it (CohortChannel) appear here as they arrive.
-function CohortLiveEvents() {
-  const [params] = useSearchParams()
-  const cohortId = Number(params.get('cohort')) || null
-  const [events, setEvents] = useState<CohortEvent[]>([])
-
-  useCohortChannel(cohortId, (event) => setEvents((previous) => [...previous, event]))
-
-  if (cohortId === null) return null
+// The signed-in home: the app frame around the dashboard.
+function Home({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   return (
-    <section>
-      <h2>Cohort {cohortId}: live events</h2>
-      {events.length === 0 ? (
-        <p>Listening… nothing yet.</p>
-      ) : (
-        <ul>
-          {events.map((event, index) => (
-            <li key={index}>
-              {event.type} (live session {event.live_session_id})
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-}
-
-function Home({ onSignOut }: { onSignOut: () => void }) {
-  return (
-    <main className="app page-width">
-      <header className="app-header">
-        <Logo size={24} />
-        <BackendStatus />
-        <Button variant="secondary" size="sm" onClick={onSignOut} style={{ marginLeft: 'auto' }}>
-          Sign out
-        </Button>
-      </header>
-      <Profile />
-      <CohortLiveEvents />
-    </main>
+    <AppShell user={user} onSignOut={onSignOut}>
+      <DashboardPage user={user} />
+    </AppShell>
   )
 }
 
@@ -107,7 +69,7 @@ function AppRoutes() {
         element={
           user && graphqlClient ? (
             <Provider value={graphqlClient}>
-              <Home onSignOut={signOut} />
+              <Home user={user} onSignOut={signOut} />
             </Provider>
           ) : (
             <LandingPage />

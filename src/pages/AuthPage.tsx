@@ -1,19 +1,19 @@
 // Log in / sign up screen: the pitch and illustration on the left, the form
 // on the right (from the "Ocean Mint" mockup), wired to the Rails API
 // (api.auth). Until the backend has them, there's no Google sign-in, no
-// password reset and no email confirmation (sign-up signs you in); the
-// Teach/Learn choice isn't saved (no roles yet), and the invite banner only
-// shows when there's a real cohort to describe.
+// password reset and no email confirmation (sign-up signs you in). The
+// "Joining as" choice makes the account a Teacher or a Student. The invite
+// banner only shows when there's a real cohort to describe.
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, Icon, Tag, TextInput } from '@cohortly/ui'
 import { SiteHeader } from '../components/SiteHeader'
-import { api, ApiError, type User } from '../api'
+import { api, ApiError, type SignUpRole, type User } from '../api'
 import heroArt from '../assets/illustrations/cohort-hero.webp'
 import welcomeArt from '../assets/illustrations/community.svg'
 import './AuthPage.css'
 
 export type AuthMode = 'Log in' | 'Sign up'
-export type Role = 'teach' | 'learn'
+export type Role = SignUpRole
 type Field = 'name' | 'email' | 'password'
 type FieldErrors = Partial<Record<Field, string>>
 
@@ -157,7 +157,7 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
     setBusy(true)
     try {
       const user = signup
-        ? await api.auth.signUp({ name: name.trim(), email, password, passwordConfirmation: password })
+        ? await api.auth.signUp({ name: name.trim(), role, email, password, passwordConfirmation: password })
         : await api.auth.signIn(email, password)
       onSignedIn(user)
     } catch (error) {

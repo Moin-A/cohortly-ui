@@ -14,5 +14,5 @@ export const api = {
 
 export { API_BASE_URL, ApiError, BaseApi } from './BaseApi'
 export type { User } from './BaseApi'
-export type { SignUpParams } from './modules/AuthApi'
+export type { SignUpParams, SignUpRole } from './modules/AuthApi'
 export type { SearchResult } from './modules/SearchApi'

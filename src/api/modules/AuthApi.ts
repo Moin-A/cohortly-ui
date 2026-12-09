@@ -1,7 +1,11 @@
 import { BaseApi, type TokenResponse, type User } from '../BaseApi'
 
+// "Joining as" on the sign-up form: Rails makes a Teacher or a Student.
+export type SignUpRole = 'teach' | 'learn'
+
 export interface SignUpParams {
   name?: string
+  role: SignUpRole
   email: string
   password: string
   passwordConfirmation: string
@@ -20,8 +24,8 @@ export class AuthApi extends BaseApi {
     return this.start(await this.post<TokenResponse>('/api/session', { body: { email, password }, auth: false }))
   }
 
-  async signUp({ name, email, password, passwordConfirmation }: SignUpParams): Promise<User> {
-    const body = { name, email, password, password_confirmation: passwordConfirmation }
+  async signUp({ name, role, email, password, passwordConfirmation }: SignUpParams): Promise<User> {
+    const body = { name, role, email, password, password_confirmation: passwordConfirmation }
     return this.start(await this.post<TokenResponse>('/api/users', { body, auth: false }))
   }
 

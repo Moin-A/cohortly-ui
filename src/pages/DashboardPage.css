@@ -1,0 +1,91 @@
+/* Dashboard (DashboardPage.tsx). Tokens from @cohortly/ui. */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  max-width: 720px;
+}
+
+.dashboard-greeting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.dashboard-greeting__copy {
+  flex: 1;
+}
+
+.dashboard-greeting__eyebrow {
+  font-size: var(--text-eyebrow-size);
+  letter-spacing: var(--text-eyebrow-ls);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.dashboard-greeting__eyebrow span {
+  margin-inline: var(--space-xs);
+}
+
+.dashboard-greeting__title {
+  margin-top: var(--space-sm);
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-lh);
+  font-weight: var(--weight-heavy);
+  color: var(--navy);
+}
+
+.dashboard-greeting__lead {
+  margin-top: var(--space-sm);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-lh);
+  color: var(--slate);
+}
+
+.dashboard-greeting__art {
+  flex: 0 0 auto;
+  width: 140px;
+  height: auto;
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.dashboard-actions__button {
+  justify-content: center;
+  width: 100%;
+}
+
+/* Side by side once there's room */
+@media (min-width: 640px) {
+  .dashboard-actions {
+    flex-direction: row;
+  }
+
+  .dashboard-greeting__art {
+    width: 180px;
+  }
+}
+
+@media (max-width: 400px) {
+  /* Keep "Teach · Learn · Grow" on one line beside the illustration. */
+  .dashboard-greeting__eyebrow {
+    font-size: var(--text-micro-upper-size);
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+
+  .dashboard-greeting__title {
+    font-size: var(--text-h3-size);
+    line-height: var(--text-h3-lh);
+  }
+
+  .dashboard-greeting__art {
+    width: 110px;
+  }
+}

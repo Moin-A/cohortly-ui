@@ -1,14 +1,12 @@
 // One import for the whole backend: api.health.isUp(), api.recordings.start(...).
 // To add an area, write a class in modules/ that extends BaseApi and list it here.
 import { AuthApi } from './modules/AuthApi'
-import { CableApi } from './modules/CableApi'
 import { HealthApi } from './modules/HealthApi'
 import { RecordingsApi } from './modules/RecordingsApi'
 import { SearchApi } from './modules/SearchApi'
 
 export const api = {
   auth: new AuthApi(),
-  cable: new CableApi(),
   health: new HealthApi(),
   recordings: new RecordingsApi(),
   search: new SearchApi(),

@@ -1,50 +1,52 @@
 // The app's one Action Cable connection (WebSocket) to Rails, shared by every
 // channel subscription.
 //
-// A WebSocket can't carry "Authorization: Bearer ...", so the connection URL
-// carries a ticket instead: /cable?ticket=... A ticket is fetched with the
-// access token (api.cable.ticket()) and lasts about a minute, so a fresh one is
-// fetched before the first connection and again whenever the connection drops.
+// It signs in with the same access token as the API. A WebSocket can't send
+// "Authorization: Bearer ...", but it can offer subprotocols, so the token
+// goes there: "Sec-WebSocket-Protocol: actioncable-v1-json, bearer, <token>"
+// (Rails' ApplicationCable::Connection). Unlike a URL, that header isn't
+// logged.
 import { createConsumer, type Consumer } from '@rails/actioncable'
-import { api, BaseApi } from '.'
+import { BaseApi } from '.'
 
 // Development: the Vite proxy (same origin). Production: Rails directly
 // (wss://www.cohortly.co.in/cable), since Vercel's rewrites don't carry
 // WebSockets. Set VITE_CABLE_URL in Vercel's environment variables.
 const CABLE_URL: string = import.meta.env.VITE_CABLE_URL || '/cable'
+const BEARER_PROTOCOL = 'bearer'
 
-let ticket = ''
 let consumer: Consumer | null = null
-let opening: Promise<Consumer> | null = null
 
-async function refreshTicket(): Promise<void> {
-  ticket = await api.cable.ticket()
+// Puts the current access token in the subprotocols the next connection
+// offers. False when signed out.
+async function offerCurrentToken(target: Consumer): Promise<boolean> {
+  const token = await BaseApi.freshAccessToken()
+  // Replaced, not added to (addSubProtocol appends), so old tokens don't pile up.
+  ;(target as unknown as { subprotocols: string[] }).subprotocols = token ? [BEARER_PROTOCOL, token] : []
+  return token !== null
 }
 
-function cable(): Promise<Consumer> {
-  if (consumer) return Promise.resolve(consumer)
-  opening ??= refreshTicket()
-    .then(() => {
-      // A function, so every (re)connect reads the latest ticket.
-      consumer = createConsumer(() => `${CABLE_URL}?ticket=${encodeURIComponent(ticket)}`)
-      return consumer
-    })
-    .finally(() => {
-      opening = null
-    })
-  return opening
+async function cable(): Promise<Consumer> {
+  if (!consumer) {
+    consumer = createConsumer(CABLE_URL)
+    await offerCurrentToken(consumer)
+  }
+  return consumer
 }
 
-// Called when the connection drops. Fetches a new ticket in time for the
-// automatic reconnect. If Rails refused the old ticket (expired), Action Cable
-// won't retry by itself, so reconnect here once the new ticket is in.
+// Called when the connection drops. Renews the token in time for Action
+// Cable's automatic reconnect. If Rails refused the token (it had expired,
+// e.g. after the laptop slept), Action Cable won't retry by itself, so
+// reconnect here with the new one.
 function onDisconnected(willAttemptReconnect: boolean) {
-  refreshTicket()
-    .then(() => {
-      if (!willAttemptReconnect) consumer?.connect()
+  const current = consumer
+  if (!current) return
+  offerCurrentToken(current)
+    .then((signedIn) => {
+      if (signedIn && !willAttemptReconnect) current.connect()
     })
     .catch(() => {
-      // Signed out, or Rails is down: stay disconnected.
+      // Rails unreachable: Action Cable keeps retrying if it can.
     })
 }
 

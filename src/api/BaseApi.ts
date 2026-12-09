@@ -86,6 +86,13 @@ export abstract class BaseApi {
     return accessToken !== null
   }
 
+  // The access token, renewed first if it's about to expire; null when signed
+  // out. For connections that can't go through authFetch (Action Cable).
+  static async freshAccessToken(): Promise<string | null> {
+    if (!accessToken || Date.now() > expiresAt - REFRESH_EARLY_MS) await BaseApi.refreshSession()
+    return accessToken
+  }
+
   // Stores a token response from sign-in, sign-up or refresh.
   protected static startSession({ access_token }: TokenResponse) {
     accessToken = access_token

@@ -84,11 +84,18 @@
   width: min(var(--sidebar-width), 85vw);
   padding: var(--space-lg);
   overflow-y: auto;
+  /* Still scrolls in a short window, but without a scrollbar track between
+     the sidebar and the page. */
+  scrollbar-width: none;
   background: var(--surface-card);
   transform: translateX(-100%);
   /* Hidden when closed: no shadow at the edge, and Tab can't reach its links. */
   visibility: hidden;
   transition: transform var(--motion-base) var(--motion-ease), visibility 0s var(--motion-base);
+}
+
+.app-sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .app-sidebar[data-open='true'] {

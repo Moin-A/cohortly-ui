@@ -200,6 +200,11 @@
   border-radius: var(--radius-card);
 }
 
+.app-plan__art {
+  width: auto;
+  height: 64px;
+}
+
 .app-plan__name {
   font-weight: var(--weight-bold);
   color: var(--navy);
@@ -224,8 +229,13 @@
   padding: var(--space-lg);
 }
 
-/* Wide screens: the sidebar stays open beside the page */
-@media (min-width: 1024px) {
+/* Tablet and up: the sidebar stays open beside the page, and everything is
+   a size smaller than on phones. */
+@media (min-width: 768px) {
+  .app-shell {
+    --sidebar-width: 240px;
+  }
+
   .app-sidebar {
     box-shadow: none;
     border-right: 1px solid var(--hairline-soft);
@@ -246,6 +256,40 @@
   }
 
   .app-shell__content {
-    padding: var(--space-xxl);
+    padding: var(--space-xl) var(--space-xxl);
+  }
+
+  .app-topbar {
+    height: 56px;
+  }
+
+  .app-sidebar {
+    gap: var(--space-sm);
+    padding: var(--space-md);
+  }
+
+  .app-sidebar__user {
+    padding-block: var(--space-sm);
+    font-size: var(--text-body-sm-size);
+  }
+
+  .app-nav__link {
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--text-body-sm-size);
+  }
+
+  .app-nav__link svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .app-nav__divider {
+    margin: var(--space-xs) 0;
+  }
+
+  .app-plan {
+    padding: var(--space-sm);
+    font-size: var(--text-body-sm-size);
   }
 }

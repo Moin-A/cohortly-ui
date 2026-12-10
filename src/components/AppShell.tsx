@@ -9,6 +9,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, Icon, Logo } from '@cohortly/ui'
 import type { User } from '../api'
+import planArt from '../assets/illustrations/plan-plant.webp'
 import './AppShell.css'
 
 const MAIN_NAV = [
@@ -57,18 +58,33 @@ function NavList({ items }: { items: NavItem[] }) {
   )
 }
 
+// Smaller avatars and logo above phone width (matches the 768px CSS breakpoint).
+const WIDE = '(min-width: 768px)'
+
+function useWide() {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches)
+  useEffect(() => {
+    const query = window.matchMedia(WIDE)
+    const update = () => setWide(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return wide
+}
+
 function Sidebar({ user, open, onClose, onSignOut }: { user: User; open: boolean; onClose: () => void; onSignOut: () => void }) {
+  const wide = useWide()
   return (
     <aside className="app-sidebar" data-open={open} aria-label="Main menu">
       <div className="app-sidebar__top">
-        <Logo size={26} />
+        <Logo size={wide ? 22 : 26} />
         <button type="button" className="app-icon-button app-sidebar__close" onClick={onClose} aria-label="Close menu">
           <Icon name="x" size={22} />
         </button>
       </div>
 
       <div className="app-sidebar__user">
-        <Avatar user={user} size={44} />
+        <Avatar user={user} size={wide ? 36 : 44} />
         <div className="app-sidebar__user-text">
           <span className="app-sidebar__user-name">{user.name || user.email}</span>
           {user.name && <span className="app-sidebar__user-sub">{user.email}</span>}
@@ -84,7 +100,7 @@ function Sidebar({ user, open, onClose, onSignOut }: { user: User; open: boolean
 
       <div className="app-sidebar__bottom">
         <div className="app-plan">
-          <Icon name="sprout" size={32} color="var(--teal)" />
+          <img className="app-plan__art" src={planArt} width={81} height={160} alt="" />
           <div>
             <p className="app-plan__name">Free Plan</p>
             <p className="app-plan__detail">Upgrade for more seats</p>
@@ -105,6 +121,7 @@ function Sidebar({ user, open, onClose, onSignOut }: { user: User; open: boolean
 
 export function AppShell({ user, onSignOut, children }: { user: User; onSignOut: () => void; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const wide = useWide()
 
   // Escape closes the drawer.
   useEffect(() => {
@@ -130,7 +147,7 @@ export function AppShell({ user, onSignOut, children }: { user: User; onSignOut:
             <span className="app-icon-button app-topbar__bell" aria-label="Notifications">
               <Icon name="bell" size={22} />
             </span>
-            <Avatar user={user} />
+            <Avatar user={user} size={wide ? 32 : 36} />
           </div>
         </header>
         <main className="app-shell__content">{children}</main>

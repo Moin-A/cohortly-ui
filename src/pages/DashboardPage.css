@@ -31,10 +31,14 @@
 
 .dashboard-greeting__title {
   margin-top: var(--space-sm);
-  font-size: var(--text-h2-size);
-  line-height: var(--text-h2-lh);
+  font-size: var(--text-h3-size);
+  line-height: var(--text-h3-lh);
   font-weight: var(--weight-heavy);
   color: var(--navy);
+}
+
+.dashboard-greeting__name {
+  white-space: nowrap;
 }
 
 .dashboard-greeting__lead {
@@ -44,10 +48,17 @@
   color: var(--slate);
 }
 
+/* On phones, a window onto the right of the picture (the man at his laptop)
+   that runs to the edge of the screen, as in the design. */
 .dashboard-greeting__art {
   flex: 0 0 auto;
-  width: 140px;
-  height: auto;
+  width: 48%;
+  height: 170px;
+  margin-right: calc(-1 * var(--space-lg));
+  object-fit: cover;
+  object-position: 72% 50%;
+  /* Soften the cut on the left so it doesn't read as a box. */
+  mask-image: linear-gradient(to right, transparent, #000 22%);
 }
 
 .dashboard-actions {
@@ -61,14 +72,35 @@
   width: 100%;
 }
 
-/* Side by side once there's room */
+/* Above phone width: buttons sized to their text, side by side, and a
+   smaller greeting. */
 @media (min-width: 640px) {
   .dashboard-actions {
     flex-direction: row;
   }
 
+  .dashboard-actions__button {
+    width: auto;
+  }
+
+  .dashboard-greeting {
+    justify-content: space-between;
+  }
+
+  .dashboard-greeting__copy {
+    flex: 0 1 auto;
+  }
+
+  .dashboard-greeting__lead {
+    font-size: var(--text-body-sm-size);
+  }
+
+  /* The whole picture once there's room. */
   .dashboard-greeting__art {
-    width: 180px;
+    width: 300px;
+    height: auto;
+    margin-right: 0;
+    mask-image: none;
   }
 }
 
@@ -81,11 +113,11 @@
   }
 
   .dashboard-greeting__title {
-    font-size: var(--text-h3-size);
-    line-height: var(--text-h3-lh);
+    font-size: var(--text-h4-size);
+    line-height: var(--text-h4-lh);
   }
 
   .dashboard-greeting__art {
-    width: 110px;
+    height: 150px;
   }
 }

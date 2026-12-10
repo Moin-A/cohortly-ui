@@ -191,18 +191,32 @@
 }
 
 .app-plan {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: var(--space-sm) var(--space-md);
-  padding: var(--space-md);
-  border: 1px solid var(--hairline-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
   border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.app-plan__hero {
+  position: relative;
 }
 
 .app-plan__art {
-  width: auto;
-  height: 64px;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* On the cloud, to the right of the pot. */
+.app-plan__text {
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  left: 36%;
+  transform: translateY(-50%);
 }
 
 .app-plan__name {
@@ -216,7 +230,6 @@
 }
 
 .app-plan__button {
-  grid-column: 1 / -1;
   justify-content: center;
   width: 100%;
 }

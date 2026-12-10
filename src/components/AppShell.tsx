@@ -9,7 +9,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, Icon, Logo } from '@cohortly/ui'
 import type { User } from '../api'
-import planArt from '../assets/illustrations/plan-plant.webp'
+import planArt from '../assets/illustrations/plan-card.webp'
 import './AppShell.css'
 
 const MAIN_NAV = [
@@ -100,10 +100,13 @@ function Sidebar({ user, open, onClose, onSignOut }: { user: User; open: boolean
 
       <div className="app-sidebar__bottom">
         <div className="app-plan">
-          <img className="app-plan__art" src={planArt} width={81} height={160} alt="" />
-          <div>
-            <p className="app-plan__name">Free Plan</p>
-            <p className="app-plan__detail">Upgrade for more seats</p>
+          {/* The potted plant on its mint cloud, with the plan written on the cloud. */}
+          <div className="app-plan__hero">
+            <img className="app-plan__art" src={planArt} width={560} height={258} alt="" />
+            <div className="app-plan__text">
+              <p className="app-plan__name">Free Plan</p>
+              <p className="app-plan__detail">Upgrade for more seats</p>
+            </div>
           </div>
           <Button variant="primary" size="sm" icon="arrow-right" iconPosition="right" className="app-plan__button"
             style={{ background: 'var(--teal-deep)' }}>

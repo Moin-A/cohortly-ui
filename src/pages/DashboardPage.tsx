@@ -1,9 +1,11 @@
 // The signed-in home (from the "Mobile Dashboard Views" design). For now only
 // the top: the greeting and the two main actions, which don't do anything
 // yet. Stats, revenue, sessions and cohorts come below as they're built.
+import { useState } from 'react'
 import { Button } from '@cohortly/ui'
 import type { User } from '../api'
 import { PILL_BUTTON } from '../components/buttonStyle'
+import { CreateCohortModal } from '../components/CreateCohortModal'
 import greetingArt from '../assets/illustrations/dashboard-greeting.webp'
 import './DashboardPage.css'
 
@@ -15,6 +17,7 @@ function partOfDay(hour = new Date().getHours()) {
 
 export function DashboardPage({ user }: { user: User }) {
   const firstName = user.name?.trim().split(/\s+/)[0]
+  const [creating, setCreating] = useState(false)
   return (
     <div className="dashboard">
       <section className="dashboard-greeting">
@@ -33,9 +36,11 @@ export function DashboardPage({ user }: { user: User }) {
       </section>
 
       <div className="dashboard-actions">
-        <Button variant="primary" icon="plus" className="dashboard-actions__button" style={PILL_BUTTON}>Create Cohort</Button>
+        <Button variant="primary" icon="plus" className="dashboard-actions__button" style={PILL_BUTTON} onClick={() => setCreating(true)}>Create Cohort</Button>
         <Button variant="secondary" icon="link" className="dashboard-actions__button" style={PILL_BUTTON}>Share Invite Link</Button>
       </div>
+
+      {creating && <CreateCohortModal onClose={() => setCreating(false)} />}
     </div>
   )
 }

@@ -78,17 +78,17 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: var(--space-xxs);
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-full);
   background: var(--teal-tint);
 }
 
 .auth-tabs__tab {
   height: var(--control-height);
   border: 0;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--teal-deep);
-  font-size: var(--text-body-size);
+  font-size: var(--text-body-sm-size);
   font-weight: var(--weight-semibold);
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
@@ -101,16 +101,16 @@
 
 .auth-title {
   margin-top: var(--auth-gap);
-  font-size: var(--text-h2-size);
-  line-height: var(--text-h2-lh);
-  letter-spacing: var(--text-h2-ls);
+  font-size: var(--text-h3-size);
+  line-height: var(--text-h3-lh);
+  letter-spacing: var(--text-h3-ls);
   font-weight: var(--weight-heavy);
   color: var(--navy);
 }
 
 .auth-subtitle {
   margin-top: var(--space-xxs);
-  font-size: var(--text-body-size);
+  font-size: var(--text-body-sm-size);
   color: var(--slate);
 }
 

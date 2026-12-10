@@ -6,6 +6,7 @@
 // banner only shows when there's a real cohort to describe.
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, Icon, Tag, TextInput } from '@cohortly/ui'
+import { PILL_BUTTON } from '../components/buttonStyle'
 import { SiteHeader } from '../components/SiteHeader'
 import { api, ApiError, type SignUpRole, type User } from '../api'
 import heroArt from '../assets/illustrations/cohort-hero.webp'
@@ -230,7 +231,7 @@ function AuthForm({ mode, setMode, initialRole, invite, cohort, onSignedIn }: {
         </FormField>
 
         <Button variant="primary" type="submit" disabled={busy}
-          style={{ width: '100%', height: 'var(--control-height)', ...(busy ? {} : { background: 'var(--teal-deep)', borderColor: 'var(--teal-deep)' }) }}>
+          style={{ ...PILL_BUTTON, width: '100%', height: 'var(--control-height)', ...(busy ? {} : { background: 'var(--teal-deep)', borderColor: 'var(--teal-deep)' }) }}>
           {busy ? 'One moment…' : signup ? (invite ? 'Create account and join' : 'Create account') : invite ? 'Sign in and join' : 'Sign in'}
         </Button>
 

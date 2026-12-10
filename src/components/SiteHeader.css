@@ -7,19 +7,19 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-xl);
-  padding-block: var(--space-xl);
+  padding-block: var(--space-md);
 }
 
 .site-nav {
   display: flex;
   align-items: center;
-  gap: var(--space-xxl);
+  gap: var(--space-xl);
 }
 
 .site-nav__link {
   white-space: nowrap;
   color: var(--ink);
-  font-size: var(--text-body-size);
+  font-size: var(--text-body-sm-size);
   font-weight: var(--weight-medium);
   text-decoration: none;
 }

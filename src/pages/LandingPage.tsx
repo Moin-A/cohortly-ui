@@ -1,6 +1,7 @@
 // Landing page for signed-out visitors at /. Every call to action opens the
 // auth screen; "Start teaching" and "Join a cohort" preselect the role.
 import { Button, Icon } from '@cohortly/ui'
+import { PILL_BUTTON } from '../components/buttonStyle'
 import { LEARN, SiteHeader, TEACH, useRouteLink } from '../components/SiteHeader'
 import heroArt from '../assets/illustrations/landing-hero.webp'
 import './LandingPage.css'
@@ -27,8 +28,8 @@ function Hero() {
           learners join with a paid invite link.
         </p>
         <div className="landing-hero__actions">
-          <Button variant="primary" size="lg" icon="arrow-right" iconPosition="right" {...teach}>Start teaching</Button>
-          <Button variant="secondary" size="lg" {...learn}>Join a cohort</Button>
+          <Button variant="primary" icon="arrow-right" iconPosition="right" style={PILL_BUTTON} {...teach}>Start teaching</Button>
+          <Button variant="secondary" style={PILL_BUTTON} {...learn}>Join a cohort</Button>
         </div>
       </div>
       <img className="landing-hero__art" src={heroArt} width={910} height={690}
@@ -44,7 +45,7 @@ function Features() {
         {FEATURES.map((f) => (
           <div key={f.title} className="landing-feature">
             <span className="landing-feature__icon" style={{ background: f.tint }}>
-              <Icon name={f.icon} size={26} color={f.color} />
+              <Icon name={f.icon} size={22} color={f.color} />
             </span>
             <h2 className="landing-feature__title">{f.title}</h2>
             <p className="landing-feature__body">{f.body}</p>

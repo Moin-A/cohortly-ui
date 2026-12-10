@@ -3,11 +3,9 @@
 // yet. Stats, revenue, sessions and cohorts come below as they're built.
 import { Button } from '@cohortly/ui'
 import type { User } from '../api'
+import { PILL_BUTTON } from '../components/buttonStyle'
 import greetingArt from '../assets/illustrations/dashboard-greeting.webp'
 import './DashboardPage.css'
-
-// Pill-shaped and a little smaller than the package's default button.
-const ACTION_STYLE = { borderRadius: 'var(--radius-full)', padding: '10px 22px', fontSize: 'var(--text-body-sm-size)' }
 
 function partOfDay(hour = new Date().getHours()) {
   if (hour < 12) return 'morning'
@@ -35,8 +33,8 @@ export function DashboardPage({ user }: { user: User }) {
       </section>
 
       <div className="dashboard-actions">
-        <Button variant="primary" icon="plus" className="dashboard-actions__button" style={ACTION_STYLE}>Create Cohort</Button>
-        <Button variant="secondary" icon="link" className="dashboard-actions__button" style={ACTION_STYLE}>Share Invite Link</Button>
+        <Button variant="primary" icon="plus" className="dashboard-actions__button" style={PILL_BUTTON}>Create Cohort</Button>
+        <Button variant="secondary" icon="link" className="dashboard-actions__button" style={PILL_BUTTON}>Share Invite Link</Button>
       </div>
     </div>
   )

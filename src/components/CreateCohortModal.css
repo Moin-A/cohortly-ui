@@ -174,11 +174,6 @@
   color: var(--semantic-error);
 }
 
-.cohort-field__info {
-  display: inline-flex;
-  color: var(--slate);
-}
-
 .cohort-input {
   width: 100%;
   height: 40px;
@@ -218,44 +213,6 @@
   color: var(--slate);
 }
 
-.cohort-modal__row {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: var(--space-xl);
-}
-
-.cohort-select {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.cohort-select > svg {
-  position: absolute;
-  right: var(--space-md);
-  pointer-events: none;
-  color: var(--navy);
-}
-
-.cohort-select__icon {
-  position: absolute;
-  left: var(--space-sm);
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: var(--navy);
-  pointer-events: none;
-}
-
-.cohort-input--select {
-  padding-left: calc(var(--space-sm) + 28px + var(--space-sm));
-  padding-right: calc(var(--space-md) + 18px + var(--space-xs));
-  appearance: none;
-  cursor: pointer;
-}
-
 .cohort-image {
   display: flex;
   align-items: center;
@@ -269,72 +226,6 @@
   height: 40px;
   border-radius: var(--radius-md);
   background: linear-gradient(135deg, var(--teal-tint), var(--card-tint-sky));
-}
-
-.cohort-types {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.cohort-types__options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-sm);
-  margin-top: var(--space-xs);
-}
-
-.cohort-type {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm);
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-card);
-  cursor: pointer;
-}
-
-.cohort-type[data-selected='true'] {
-  border: 2px solid var(--teal);
-  padding: calc(var(--space-sm) - 1px);
-  background: var(--teal-tint);
-}
-
-.cohort-type__icon {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-full);
-  background: var(--surface-card);
-  color: var(--teal-deep);
-}
-
-.cohort-type__text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.cohort-type__title {
-  font-size: var(--text-body-sm-size);
-  font-weight: var(--weight-bold);
-  color: var(--navy);
-}
-
-.cohort-type__body {
-  font-size: var(--text-caption-size);
-  color: var(--slate);
-}
-
-.cohort-type__radio {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--teal-deep);
 }
 
 .cohort-modal__footer {
@@ -386,11 +277,6 @@
   .cohort-modal__footer {
     margin-inline: calc(-1 * var(--space-lg));
     padding-inline: var(--space-lg);
-  }
-
-  .cohort-modal__row,
-  .cohort-types__options {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .cohort-modal__footer {

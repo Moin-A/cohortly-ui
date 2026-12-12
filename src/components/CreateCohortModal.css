@@ -13,8 +13,11 @@
 
 .cohort-modal {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  width: min(1000px, 100%);
+  grid-template-columns: 220px minmax(0, 1fr);
+  /* The row can't grow past max-height, so the form scrolls instead. */
+  grid-template-rows: minmax(0, 1fr);
+  width: min(820px, 100%);
+  max-height: calc(100vh - 2 * var(--space-lg));
   overflow: hidden;
   border-radius: var(--radius-xl, 20px);
   background: var(--surface-card);
@@ -25,13 +28,15 @@
 .cohort-modal__side {
   display: flex;
   flex-direction: column;
-  padding: var(--space-xxl) var(--space-lg) 0;
+  min-height: 0;
+  padding: var(--space-xl) var(--space-md) 0;
+  overflow: hidden;
   background: var(--surface-page);
 }
 
 .cohort-modal__title {
-  font-size: var(--text-h4-size);
-  line-height: var(--text-h4-lh);
+  font-size: var(--text-h5-size);
+  line-height: var(--text-h5-lh);
   font-weight: var(--weight-heavy);
   color: var(--navy);
 }
@@ -47,7 +52,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xxs);
-  margin: var(--space-xl) 0 0;
+  margin: var(--space-lg) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -56,17 +61,17 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-sm);
+  padding: 6px var(--space-xs);
   border-radius: var(--radius-md);
-  font-size: var(--text-body-sm-size);
+  font-size: var(--text-caption-size);
   color: var(--navy);
 }
 
 .cohort-steps__number {
   display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-full);
   font-size: var(--text-caption-size);
@@ -88,7 +93,7 @@
   width: 100%;
   height: auto;
   margin-top: auto;
-  padding-top: var(--space-xl);
+  padding-top: var(--space-lg);
 }
 
 /* Right: the step's form */
@@ -96,7 +101,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--space-xxl) var(--space-xxl) var(--space-xl);
+  min-height: 0;
+  padding: var(--space-xl) var(--space-xl) var(--space-lg);
+  overflow-y: auto;
 }
 
 .cohort-modal__close {
@@ -127,8 +134,8 @@
 }
 
 .cohort-modal__step-title {
-  font-size: var(--text-h4-size);
-  line-height: var(--text-h4-lh);
+  font-size: var(--text-h5-size);
+  line-height: var(--text-h5-lh);
   font-weight: var(--weight-heavy);
   color: var(--navy);
 }
@@ -142,8 +149,8 @@
 .cohort-modal__fields {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  margin-top: var(--space-xl);
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
 }
 
 .cohort-field {
@@ -174,8 +181,8 @@
 
 .cohort-input {
   width: 100%;
-  height: 44px;
-  padding: 0 var(--space-md);
+  height: 40px;
+  padding: 0 var(--space-sm);
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-input);
   background: var(--canvas);
@@ -197,8 +204,8 @@
 .cohort-input--textarea {
   display: block;
   height: auto;
-  min-height: 104px;
-  padding: var(--space-sm) var(--space-md) var(--space-xl);
+  min-height: 80px;
+  padding: var(--space-xs) var(--space-sm) var(--space-lg);
   line-height: var(--text-body-sm-lh);
   resize: vertical;
 }
@@ -258,8 +265,8 @@
 .cohort-image__preview {
   display: grid;
   place-items: center;
-  width: 88px;
-  height: 52px;
+  width: 72px;
+  height: 40px;
   border-radius: var(--radius-md);
   background: linear-gradient(135deg, var(--teal-tint), var(--card-tint-sky));
 }
@@ -273,7 +280,7 @@
 .cohort-types__options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
+  gap: var(--space-sm);
   margin-top: var(--space-xs);
 }
 
@@ -281,7 +288,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-md);
+  padding: var(--space-sm);
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-card);
   cursor: pointer;
@@ -289,7 +296,7 @@
 
 .cohort-type[data-selected='true'] {
   border: 2px solid var(--teal);
-  padding: calc(var(--space-md) - 1px);
+  padding: calc(var(--space-sm) - 1px);
   background: var(--teal-tint);
 }
 
@@ -297,8 +304,8 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-full);
   background: var(--surface-card);
   color: var(--teal-deep);
@@ -334,9 +341,13 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--space-sm);
-  margin-top: var(--space-xl);
-  padding-top: var(--space-lg);
+  /* Stays in view when the form scrolls in a short window. */
+  position: sticky;
+  bottom: calc(-1 * var(--space-lg));
+  margin: var(--space-lg) calc(-1 * var(--space-xl)) calc(-1 * var(--space-lg));
+  padding: var(--space-md) var(--space-xl) var(--space-lg);
   border-top: 1px solid var(--hairline-soft);
+  background: var(--surface-card);
 }
 
 /* Narrower: drop the left column; the step count stands in for the steps. */
@@ -364,11 +375,17 @@
 
   .cohort-modal {
     min-height: 100%;
+    max-height: none;
     border-radius: 0;
   }
 
   .cohort-modal__main {
-    padding: var(--space-xl) var(--space-lg);
+    padding: var(--space-xl) var(--space-lg) var(--space-lg);
+  }
+
+  .cohort-modal__footer {
+    margin-inline: calc(-1 * var(--space-lg));
+    padding-inline: var(--space-lg);
   }
 
   .cohort-modal__row,

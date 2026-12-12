@@ -11,13 +11,6 @@ import './CreateCohortModal.css'
 const STEPS = ['Basic Details', 'Schedule & Sessions', 'Pricing & Seats', 'Settings', 'Review & Create']
 const DESCRIPTION_LIMIT = 500
 
-const COHORT_TYPES = [
-  { value: 'live', icon: 'users', title: 'Live Cohort', body: 'Scheduled live sessions with a group' },
-  { value: 'self_paced', icon: 'play', title: 'Self-paced', body: 'On-demand content, no fixed schedule' },
-] as const
-
-type CohortType = (typeof COHORT_TYPES)[number]['value']
-
 function Field({ label, required, htmlFor, hint, children }: { label: ReactNode; required?: boolean; htmlFor?: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="cohort-field">
@@ -48,7 +41,6 @@ export function CreateCohortModal({ onClose }: { onClose: () => void }) {
   const id = useId()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [type, setType] = useState<CohortType>('live')
 
   // Escape closes; the page behind doesn't scroll while the dialog is open.
   useEffect(() => {
@@ -96,42 +88,12 @@ export function CreateCohortModal({ onClose }: { onClose: () => void }) {
               </div>
             </Field>
 
-            <div className="cohort-modal__row">
-              <Field label="Course / Program" htmlFor={`${id}-course`}
-                hint={<span className="cohort-field__info" title="The course this cohort runs"><Icon name="info" size={14} /></span>}>
-                <div className="cohort-select">
-                  <span className="cohort-select__icon"><Icon name="laptop" size={16} color="var(--on-dark)" /></span>
-                  <select id={`${id}-course`} className="cohort-input cohort-input--select" defaultValue="">
-                    <option value="" disabled>Choose a course</option>
-                  </select>
-                  <Icon name="chevron-down" size={18} />
-                </div>
-              </Field>
-
-              <Field label="Cohort Image">
-                <div className="cohort-image">
-                  <span className="cohort-image__preview"><Icon name="image" size={22} color="var(--teal-deep)" /></span>
-                  <Button variant="secondary" icon="upload" type="button" style={PILL_BUTTON}>Change</Button>
-                </div>
-              </Field>
-            </div>
-
-            <fieldset className="cohort-types">
-              <legend className="cohort-field__label">Cohort Type</legend>
-              <div className="cohort-types__options">
-                {COHORT_TYPES.map((option) => (
-                  <label key={option.value} className="cohort-type" data-selected={type === option.value}>
-                    <span className="cohort-type__icon"><Icon name={option.icon} size={20} /></span>
-                    <span className="cohort-type__text">
-                      <span className="cohort-type__title">{option.title}</span>
-                      <span className="cohort-type__body">{option.body}</span>
-                    </span>
-                    <input type="radio" name={`${id}-type`} value={option.value} className="cohort-type__radio"
-                      checked={type === option.value} onChange={() => setType(option.value)} />
-                  </label>
-                ))}
+            <Field label="Cohort Image">
+              <div className="cohort-image">
+                <span className="cohort-image__preview"><Icon name="image" size={22} color="var(--teal-deep)" /></span>
+                <Button variant="secondary" icon="upload" type="button" style={PILL_BUTTON}>Change</Button>
               </div>
-            </fieldset>
+            </Field>
           </div>
 
           <div className="cohort-modal__footer">

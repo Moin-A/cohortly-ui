@@ -12,7 +12,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useQuery } from 'urql'
 import { Button, Icon } from '@cohortly/ui'
 import { PILL_BUTTON } from '../components/buttonStyle'
-import { CreateCohortModal } from '../components/CreateCohortModal'
+import { CohortFormModal } from '../components/CohortFormModal'
 import { graphql } from '../gql'
 import type { CohortDetailQuery, CohortsListQuery } from '../gql/graphql'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -43,6 +43,7 @@ const CohortDetailQueryDoc = graphql(`
       endsAt
       scheduleStatus
       studentCount
+      canEdit
       chapters {
         id
         title
@@ -211,8 +212,9 @@ function upcomingSessions(cohort: DetailCohort) {
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
 }
 
-function CohortDetail({ cohortId }: { cohortId: string }) {
-  const [{ data, fetching, error }] = useQuery({ query: CohortDetailQueryDoc, variables: { id: cohortId } })
+function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: () => void }) {
+  const [{ data, fetching, error }, refetch] = useQuery({ query: CohortDetailQueryDoc, variables: { id: cohortId } })
+  const [editing, setEditing] = useState(false)
 
   if (fetching && !data) return <div className="cohort-detail cohort-detail--message">Loading…</div>
   if (error) return <div className="cohort-detail cohort-detail--message" role="alert">{error.message}</div>
@@ -230,7 +232,24 @@ function CohortDetail({ cohortId }: { cohortId: string }) {
           <h2 className="cohort-detail__title">{cohort.title}</h2>
           {cohort.description && <p className="cohort-detail__description">{cohort.description}</p>}
         </div>
+        {cohort.canEdit && (
+          <Button variant="secondary" size="sm" icon="pencil" className="cohort-detail__edit" style={PILL_BUTTON}
+            onClick={() => setEditing(true)}>
+            Edit
+          </Button>
+        )}
       </header>
+
+      {editing && (
+        <CohortFormModal
+          cohort={cohort}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            refetch({ requestPolicy: 'network-only' })
+            onChanged()
+          }}
+        />
+      )}
 
       <nav className="cohort-tabs" aria-label="Cohort sections">
         <span className="cohort-tabs__tab" aria-current="page">Chapters</span>
@@ -334,13 +353,15 @@ export function CohortsPage() {
           </ul>
         </section>
 
-        {cohortId && <CohortDetail key={cohortId} cohortId={cohortId} />}
+        {cohortId && (
+          <CohortDetail key={cohortId} cohortId={cohortId} onChanged={() => refetch({ requestPolicy: 'network-only' })} />
+        )}
       </div>
 
       {creating && (
-        <CreateCohortModal
+        <CohortFormModal
           onClose={() => setCreating(false)}
-          onCreated={(cohort) => {
+          onSaved={(cohort) => {
             refetch({ requestPolicy: 'network-only' })
             navigate(`/cohorts/${cohort.id}`)
           }}

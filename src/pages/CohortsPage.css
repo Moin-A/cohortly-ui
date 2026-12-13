@@ -260,9 +260,14 @@
 
 .cohort-detail__heading {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-xxs);
   min-width: 0;
+}
+
+.cohort-detail__edit {
+  flex: 0 0 auto;
 }
 
 .cohort-detail__title {

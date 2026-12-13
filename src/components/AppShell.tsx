@@ -4,17 +4,18 @@
 // sidebar is a drawer opened from the menu button; on wide screens it stays
 // open beside the page.
 //
-// Only Dashboard and Sign out work for now; the other links, the bell and
-// the plan card are placeholders until their pages exist.
+// Dashboard, Cohorts and Sign out work; the other links, the bell and the
+// plan card are placeholders until their pages exist.
 import { useEffect, useState, type ReactNode } from 'react'
+import { NavLink } from 'react-router'
 import { Button, Icon, Logo } from '@cohortly/ui'
 import type { User } from '../api'
 import planArt from '../assets/illustrations/plan-card.webp'
 import './AppShell.css'
 
 const MAIN_NAV = [
-  { icon: 'house', label: 'Dashboard', current: true },
-  { icon: 'layers', label: 'Cohorts' },
+  { icon: 'house', label: 'Dashboard', to: '/' },
+  { icon: 'layers', label: 'Cohorts', to: '/cohorts' },
   { icon: 'square-play', label: 'Content' },
   { icon: 'users', label: 'Enrollments' },
   { icon: 'credit-card', label: 'Payments' },
@@ -26,7 +27,7 @@ const ACCOUNT_NAV = [
   { icon: 'settings', label: 'Settings' },
 ]
 
-type NavItem = { icon: string; label: string; current?: boolean }
+type NavItem = { icon: string; label: string; to?: string }
 
 // "Moin Ahmed" → "MA"; falls back to the email's first letter.
 function initials(user: User): string {
@@ -43,15 +44,23 @@ function Avatar({ user, size = 36 }: { user: User; size?: number }) {
   )
 }
 
-function NavList({ items }: { items: NavItem[] }) {
+function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   return (
     <ul className="app-nav__list">
       {items.map((item) => (
         <li key={item.label}>
-          <a className="app-nav__link" aria-current={item.current ? 'page' : undefined} aria-disabled={!item.current}>
-            <Icon name={item.icon} size={20} />
-            {item.label}
-          </a>
+          {item.to ? (
+            // NavLink sets aria-current="page" on the page you're on.
+            <NavLink className="app-nav__link" to={item.to} end={item.to === '/'} onClick={onNavigate}>
+              <Icon name={item.icon} size={20} />
+              {item.label}
+            </NavLink>
+          ) : (
+            <a className="app-nav__link" aria-disabled="true">
+              <Icon name={item.icon} size={20} />
+              {item.label}
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -93,7 +102,7 @@ function Sidebar({ user, open, onClose, onSignOut }: { user: User; open: boolean
       </div>
 
       <nav className="app-nav">
-        <NavList items={MAIN_NAV} />
+        <NavList items={MAIN_NAV} onNavigate={onClose} />
         <hr className="app-nav__divider" />
         <NavList items={ACCOUNT_NAV} />
       </nav>

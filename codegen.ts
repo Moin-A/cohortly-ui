@@ -10,7 +10,8 @@ const config: CodegenConfig = {
   generates: {
     'src/gql/': {
       preset: 'client',
-      config: { useTypeImports: true },
+      // Rails' ISO8601DateTime arrives as a string like "2027-01-10T10:00:00Z".
+      config: { useTypeImports: true, scalars: { ISO8601DateTime: 'string' } },
       presetConfig: { fragmentMasking: false },
     },
   },

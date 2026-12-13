@@ -17,11 +17,15 @@ type Documents = {
     "\n  mutation CreateCohort($title: String!, $description: String) {\n    createCohort(title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": typeof types.CreateCohortDocument,
     "\n  query Profile {\n    viewer {\n      id\n      email\n      name\n    }\n  }\n": typeof types.ProfileDocument,
     "\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": typeof types.UpdateProfileDocument,
+    "\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n": typeof types.CohortsListDocument,
+    "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n": typeof types.CohortDetailDocument,
 };
 const documents: Documents = {
     "\n  mutation CreateCohort($title: String!, $description: String) {\n    createCohort(title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": types.CreateCohortDocument,
     "\n  query Profile {\n    viewer {\n      id\n      email\n      name\n    }\n  }\n": types.ProfileDocument,
     "\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": types.UpdateProfileDocument,
+    "\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n": types.CohortsListDocument,
+    "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n": types.CohortDetailDocument,
 };
 
 /**
@@ -50,6 +54,14 @@ export function graphql(source: "\n  query Profile {\n    viewer {\n      id\n  
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n"): (typeof documents)["\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

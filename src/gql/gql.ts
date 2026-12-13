@@ -14,10 +14,12 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  mutation CreateCohort($title: String!, $description: String) {\n    createCohort(title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": typeof types.CreateCohortDocument,
     "\n  query Profile {\n    viewer {\n      id\n      email\n      name\n    }\n  }\n": typeof types.ProfileDocument,
     "\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": typeof types.UpdateProfileDocument,
 };
 const documents: Documents = {
+    "\n  mutation CreateCohort($title: String!, $description: String) {\n    createCohort(title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": types.CreateCohortDocument,
     "\n  query Profile {\n    viewer {\n      id\n      email\n      name\n    }\n  }\n": types.ProfileDocument,
     "\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": types.UpdateProfileDocument,
 };
@@ -36,6 +38,10 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateCohort($title: String!, $description: String) {\n    createCohort(title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation CreateCohort($title: String!, $description: String) {\n    createCohort(title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

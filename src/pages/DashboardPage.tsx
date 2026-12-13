@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Button } from '@cohortly/ui'
 import type { User } from '../api'
 import { PILL_BUTTON } from '../components/buttonStyle'
-import { CreateCohortModal } from '../components/CreateCohortModal'
+import { CohortFormModal } from '../components/CohortFormModal'
 import greetingArt from '../assets/illustrations/dashboard-greeting.webp'
 import './DashboardPage.css'
 
@@ -40,7 +40,7 @@ export function DashboardPage({ user }: { user: User }) {
         <Button variant="secondary" icon="link" className="dashboard-actions__button" style={PILL_BUTTON}>Share Invite Link</Button>
       </div>
 
-      {creating && <CreateCohortModal onClose={() => setCreating(false)} />}
+      {creating && <CohortFormModal onClose={() => setCreating(false)} />}
     </div>
   )
 }

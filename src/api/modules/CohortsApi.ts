@@ -25,4 +25,8 @@ export class CohortsApi extends BaseApi {
     }
     return data as { image_url: string }
   }
+
+  removeImage(cohortId: string | number) {
+    return this.delete<null>(`/api/cohorts/${cohortId}/image`)
+  }
 }

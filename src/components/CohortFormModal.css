@@ -204,6 +204,156 @@
   box-shadow: 0 0 0 3px var(--teal-tint);
 }
 
+.cohort-input--sm {
+  height: 34px;
+}
+
+/* For screen readers only (labels the design doesn't show). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Step 2, Chapters & Activities (CohortContentStep.tsx) */
+.cohort-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.cohort-content__message {
+  padding: var(--space-md);
+  border: 1px dashed var(--hairline);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-body-sm-size);
+  color: var(--slate);
+  text-align: center;
+}
+
+.cohort-content__chapters,
+.cohort-content__activities {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cohort-content__chapters {
+  gap: var(--space-sm);
+}
+
+.cohort-content__chapter {
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+}
+
+.cohort-content__chapter-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.cohort-content__number {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--teal-deep);
+  font-size: var(--text-micro-size);
+  font-weight: var(--weight-bold);
+  color: var(--on-primary);
+}
+
+.cohort-content__chapter-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-body-sm-size);
+  font-weight: var(--weight-semibold);
+  color: var(--navy);
+}
+
+.cohort-content__activities {
+  padding: var(--space-xs) var(--space-sm) 0 var(--space-md);
+}
+
+.cohort-content__activity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-caption-size);
+}
+
+.cohort-content__activity-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--navy);
+}
+
+.cohort-content__activity-kind {
+  color: var(--slate);
+  white-space: nowrap;
+}
+
+.cohort-content__remove {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--slate);
+  cursor: pointer;
+}
+
+.cohort-content__remove:hover {
+  background: var(--surface-sunken);
+  color: var(--semantic-error);
+}
+
+.cohort-content__remove:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cohort-content__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.cohort-content__add--activity {
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+}
+
+.cohort-content__add .cohort-input {
+  flex: 1 1 180px;
+  width: auto;
+}
+
+.cohort-content__add .cohort-content__kind {
+  flex: 0 0 140px;
+  cursor: pointer;
+}
+
+.cohort-content__error {
+  flex-basis: 100%;
+}
+
 .cohort-textarea {
   position: relative;
 }

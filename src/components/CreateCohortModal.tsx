@@ -8,7 +8,7 @@ import art from '../assets/illustrations/dashboard-greeting.webp'
 import { PILL_BUTTON } from './buttonStyle'
 import './CreateCohortModal.css'
 
-const STEPS = ['Basic Details', 'Schedule & Sessions', 'Pricing & Seats', 'Settings', 'Review & Create']
+const STEPS = ['Basic Details', 'Chapters & Activities', 'Pricing & Seats', 'Settings', 'Review & Create']
 const DESCRIPTION_LIMIT = 500
 
 function Field({ label, required, htmlFor, hint, children }: { label: ReactNode; required?: boolean; htmlFor?: string; hint?: ReactNode; children: ReactNode }) {
@@ -99,7 +99,7 @@ export function CreateCohortModal({ onClose }: { onClose: () => void }) {
           <div className="cohort-modal__footer">
             <Button variant="secondary" type="button" onClick={onClose} style={PILL_BUTTON}>Cancel</Button>
             <Button variant="primary" type="submit" icon="arrow-right" iconPosition="right" style={PILL_BUTTON}>
-              Next: Schedule &amp; Sessions
+              Next: Chapters &amp; Activities
             </Button>
           </div>
         </form>

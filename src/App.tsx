@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate, useSearchParams } from 'react-router'
 import { Provider } from 'urql'
 import { api, BaseApi, type User } from './api'
 import { AppShell } from './components/AppShell'
 import { createGraphqlClient } from './graphql/client'
 import { AuthScreen, type AuthMode, type Role } from './pages/AuthPage'
+import { CohortsPage } from './pages/CohortsPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LandingPage } from './pages/LandingPage'
 import './App.css'
@@ -12,11 +13,11 @@ import './App.css'
 // Where signing in lands.
 const HOME_PATH = '/'
 
-// The signed-in home: the app frame around the dashboard.
-function Home({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+// The signed-in pages, inside the app frame (sidebar and top bar).
+function SignedIn({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   return (
     <AppShell user={user} onSignOut={onSignOut}>
-      <DashboardPage user={user} />
+      <Outlet />
     </AppShell>
   )
 }
@@ -64,18 +65,14 @@ function AppRoutes() {
       <Route path="/signup" element={user ? signedIn : <AuthRoute mode="Sign up" onSignedIn={setUser} />} />
       {/* TODO: load the cohort by its code once cohorts exist, and join it after signing up. */}
       <Route path="/invite/:code" element={user ? signedIn : <AuthRoute mode="Sign up" invite onSignedIn={setUser} />} />
-      <Route
-        path={HOME_PATH}
-        element={
-          user && graphqlClient ? (
-            <Provider value={graphqlClient}>
-              <Home user={user} onSignOut={signOut} />
-            </Provider>
-          ) : (
-            <LandingPage />
-          )
-        }
-      />
+      {user && graphqlClient ? (
+        <Route element={<Provider value={graphqlClient}><SignedIn user={user} onSignOut={signOut} /></Provider>}>
+          <Route path={HOME_PATH} element={<DashboardPage user={user} />} />
+          <Route path="/cohorts/:cohortId?" element={<CohortsPage />} />
+        </Route>
+      ) : (
+        <Route path={HOME_PATH} element={<LandingPage />} />
+      )}
       <Route path="*" element={<Navigate to={HOME_PATH} replace />} />
     </Routes>
   )

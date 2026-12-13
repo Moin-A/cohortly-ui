@@ -1,0 +1,351 @@
+// Cohorts (from "Dashboard UX Design, Variant B: Split View"): your cohorts
+// on the left, the selected one's details on the right. The URL holds the
+// selection (/cohorts/:cohortId). On phones it's one or the other: the list,
+// or the cohort with a back link.
+//
+// Built from what the API has today: the list, status, date progress,
+// chapters with their activities, upcoming live sessions and the student
+// count. The design's Enrollments and Quiz tabs, tags, recent activity and
+// teacher actions wait for their data.
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { useQuery } from 'urql'
+import { Button, Icon } from '@cohortly/ui'
+import { PILL_BUTTON } from '../components/buttonStyle'
+import { CreateCohortModal } from '../components/CreateCohortModal'
+import { graphql } from '../gql'
+import type { CohortDetailQuery, CohortsListQuery } from '../gql/graphql'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import './CohortsPage.css'
+
+const CohortsListQueryDoc = graphql(`
+  query CohortsList {
+    cohorts {
+      id
+      title
+      imageUrl
+      startsAt
+      endsAt
+      scheduleStatus
+      updatedAt
+    }
+  }
+`)
+
+const CohortDetailQueryDoc = graphql(`
+  query CohortDetail($id: ID!) {
+    cohort(id: $id) {
+      id
+      title
+      description
+      imageUrl
+      startsAt
+      endsAt
+      scheduleStatus
+      studentCount
+      chapters {
+        id
+        title
+        activities {
+          id
+          title
+          item {
+            __typename
+            ... on Lesson { durationMinutes }
+            ... on Quiz { opensAt durationMinutes }
+            ... on Assignment { dueAt }
+            ... on LiveSession { status scheduledStartAt scheduledEndAt }
+          }
+        }
+      }
+    }
+  }
+`)
+
+type ListCohort = CohortsListQuery['cohorts'][number]
+type DetailCohort = NonNullable<CohortDetailQuery['cohort']>
+type Activity = DetailCohort['chapters'][number]['activities'][number]
+
+// Two columns from here; below it, the list or the cohort.
+const SPLIT = '(min-width: 1024px)'
+
+const SORTS = {
+  updated: { label: 'Last updated', compare: (a: ListCohort, b: ListCohort) => b.updatedAt.localeCompare(a.updatedAt) },
+  title: { label: 'Title', compare: (a: ListCohort, b: ListCohort) => a.title.localeCompare(b.title) },
+  starts: {
+    label: 'Start date',
+    // Undated cohorts last.
+    compare: (a: ListCohort, b: ListCohort) => (a.startsAt ?? '9999').localeCompare(b.startsAt ?? '9999'),
+  },
+} as const
+type SortKey = keyof typeof SORTS
+
+const STATUS = {
+  upcoming: { label: 'Upcoming', icon: 'calendar', tone: 'sky' },
+  ongoing: { label: 'Ongoing', icon: 'radio', tone: 'teal' },
+  past: { label: 'Completed', icon: 'circle-check', tone: 'lavender' },
+} as const
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+const dayTimeFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
+
+// How much of the cohort's dates have passed, 0–100; null when it has no end.
+function timeProgress({ startsAt, endsAt, scheduleStatus }: Pick<ListCohort, 'startsAt' | 'endsAt' | 'scheduleStatus'>) {
+  if (scheduleStatus === 'past') return 100
+  if (scheduleStatus === 'upcoming' || !startsAt) return 0
+  if (!endsAt) return null
+  const start = Date.parse(startsAt)
+  const span = Date.parse(endsAt) - start
+  return Math.min(100, Math.max(0, Math.round(((Date.now() - start) / span) * 100)))
+}
+
+function dateRange(startsAt?: string | null, endsAt?: string | null) {
+  if (!startsAt) return 'Dates not set'
+  const start = dateFormat.format(new Date(startsAt))
+  return endsAt ? `${start} – ${dateFormat.format(new Date(endsAt))}` : `From ${start}`
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const { label, icon, tone } = STATUS[status as keyof typeof STATUS] ?? STATUS.upcoming
+  return (
+    <span className={`cohort-status cohort-status--${tone}`}>
+      <Icon name={icon} size={12} />
+      {label}
+    </span>
+  )
+}
+
+function Thumbnail({ url, size }: { url?: string | null; size: 'sm' | 'lg' }) {
+  return (
+    <span className={`cohort-thumb cohort-thumb--${size}`}>
+      {url ? <img src={url} alt="" /> : <Icon name="image" size={size === 'lg' ? 28 : 20} color="var(--teal-deep)" />}
+    </span>
+  )
+}
+
+function CohortCard({ cohort, selected }: { cohort: ListCohort; selected: boolean }) {
+  const progress = timeProgress(cohort)
+  return (
+    <Link to={`/cohorts/${cohort.id}`} className="cohort-card" aria-current={selected ? 'true' : undefined}>
+      <Thumbnail url={cohort.imageUrl} size="sm" />
+      <span className="cohort-card__body">
+        <StatusBadge status={cohort.scheduleStatus} />
+        <span className="cohort-card__title">{cohort.title}</span>
+        {progress !== null && (
+          <span className="cohort-progress" title="How much of the cohort's dates have passed">
+            <span className="cohort-progress__track"><span className="cohort-progress__bar" style={{ width: `${progress}%` }} /></span>
+            <span className="cohort-progress__value">{progress}%</span>
+          </span>
+        )}
+      </span>
+    </Link>
+  )
+}
+
+const ACTIVITY_ICON: Record<string, string> = {
+  LiveSession: 'video',
+  Lesson: 'book-open',
+  Assignment: 'clipboard-list',
+  Quiz: 'list-checks',
+}
+
+function activityMeta({ item }: Activity): string {
+  switch (item.__typename) {
+    case 'LiveSession':
+      return item.scheduledStartAt ? `Live · ${dayTimeFormat.format(new Date(item.scheduledStartAt))}` : 'Live session'
+    case 'Lesson':
+      return item.durationMinutes ? `Lesson · ${item.durationMinutes} mins` : 'Lesson'
+    case 'Assignment':
+      return item.dueAt ? `Due ${dateFormat.format(new Date(item.dueAt))}` : 'Assignment'
+    case 'Quiz':
+      return item.opensAt ? `Quiz · opens ${dateFormat.format(new Date(item.opensAt))}` : 'Quiz'
+    default:
+      return ''
+  }
+}
+
+function Chapters({ chapters }: { chapters: DetailCohort['chapters'] }) {
+  if (chapters.length === 0) {
+    return <p className="cohort-panel__empty">No chapters yet. Chapters and their activities will show here.</p>
+  }
+  return (
+    <ol className="cohort-chapters">
+      {chapters.map((chapter, index) => (
+        <li key={chapter.id} className="cohort-chapter">
+          <div className="cohort-chapter__head">
+            <span className="cohort-chapter__number">{index + 1}</span>
+            <span className="cohort-chapter__title">{chapter.title}</span>
+            <span className="cohort-chapter__count">
+              {chapter.activities.length} {chapter.activities.length === 1 ? 'activity' : 'activities'}
+            </span>
+          </div>
+          {chapter.activities.length > 0 && (
+            <ul className="cohort-activities">
+              {chapter.activities.map((activity) => (
+                <li key={activity.id} className="cohort-activity">
+                  <Icon name={ACTIVITY_ICON[activity.item.__typename ?? ''] ?? 'circle'} size={16} color="var(--teal-deep)" />
+                  <span className="cohort-activity__title">{activity.title}</span>
+                  <span className="cohort-activity__meta">{activityMeta(activity)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+// Scheduled live sessions still ahead, soonest first.
+function upcomingSessions(cohort: DetailCohort) {
+  const now = Date.now()
+  return cohort.chapters
+    .flatMap((chapter) => chapter.activities)
+    .flatMap((activity) =>
+      activity.item.__typename === 'LiveSession' && activity.item.status === 'scheduled' && activity.item.scheduledStartAt
+        && Date.parse(activity.item.scheduledStartAt) > now
+        ? [{ id: activity.id, title: activity.title, startsAt: activity.item.scheduledStartAt, endsAt: activity.item.scheduledEndAt }]
+        : [],
+    )
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+}
+
+function CohortDetail({ cohortId }: { cohortId: string }) {
+  const [{ data, fetching, error }] = useQuery({ query: CohortDetailQueryDoc, variables: { id: cohortId } })
+
+  if (fetching && !data) return <div className="cohort-detail cohort-detail--message">Loading…</div>
+  if (error) return <div className="cohort-detail cohort-detail--message" role="alert">{error.message}</div>
+  const cohort = data?.cohort
+  if (!cohort) return <div className="cohort-detail cohort-detail--message">This cohort isn't available.</div>
+
+  const sessions = upcomingSessions(cohort)
+  return (
+    <article className="cohort-detail">
+      <Link to="/cohorts" className="cohort-detail__back"><Icon name="arrow-left" size={16} /> All cohorts</Link>
+      <header className="cohort-detail__header">
+        <Thumbnail url={cohort.imageUrl} size="lg" />
+        <div className="cohort-detail__heading">
+          <StatusBadge status={cohort.scheduleStatus} />
+          <h2 className="cohort-detail__title">{cohort.title}</h2>
+          {cohort.description && <p className="cohort-detail__description">{cohort.description}</p>}
+        </div>
+      </header>
+
+      <nav className="cohort-tabs" aria-label="Cohort sections">
+        <span className="cohort-tabs__tab" aria-current="page">Chapters</span>
+      </nav>
+
+      <div className="cohort-detail__body">
+        <div className="cohort-detail__main">
+          <section className="cohort-panel">
+            <h3 className="cohort-panel__title">Chapters</h3>
+            <Chapters chapters={cohort.chapters} />
+          </section>
+
+          <section className="cohort-panel">
+            <h3 className="cohort-panel__title">Upcoming Sessions</h3>
+            {sessions.length === 0 ? (
+              <p className="cohort-panel__empty">No live sessions scheduled.</p>
+            ) : (
+              <ul className="cohort-sessions">
+                {sessions.map((session) => (
+                  <li key={session.id} className="cohort-session">
+                    <Icon name="calendar" size={16} color="var(--slate)" />
+                    <span className="cohort-session__text">
+                      <span className="cohort-session__title">{session.title}</span>
+                      <span className="cohort-session__time">
+                        {dayTimeFormat.format(new Date(session.startsAt))}
+                        {session.endsAt && ` – ${timeFormat.format(new Date(session.endsAt))}`}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside className="cohort-detail__rail">
+          <section className="cohort-rail__section">
+            <h3 className="cohort-rail__title">Students</h3>
+            <p className="cohort-rail__value">
+              <Icon name="users" size={18} color="var(--teal-deep)" />
+              {cohort.studentCount} {cohort.studentCount === 1 ? 'student' : 'students'}
+            </p>
+          </section>
+          <section className="cohort-rail__section">
+            <h3 className="cohort-rail__title">Schedule</h3>
+            <p className="cohort-rail__value">
+              <Icon name="calendar-days" size={18} color="var(--teal-deep)" />
+              {dateRange(cohort.startsAt, cohort.endsAt)}
+            </p>
+          </section>
+        </aside>
+      </div>
+    </article>
+  )
+}
+
+export function CohortsPage() {
+  const { cohortId } = useParams()
+  const navigate = useNavigate()
+  const split = useMediaQuery(SPLIT)
+  const [sort, setSort] = useState<SortKey>('updated')
+  const [creating, setCreating] = useState(false)
+  const [{ data, fetching, error }, refetch] = useQuery({ query: CohortsListQueryDoc })
+
+  const cohorts = useMemo(() => [...(data?.cohorts ?? [])].sort(SORTS[sort].compare), [data, sort])
+
+  // Side by side, open the first cohort rather than an empty pane.
+  useEffect(() => {
+    if (split && !cohortId && cohorts.length) navigate(`/cohorts/${cohorts[0].id}`, { replace: true })
+  }, [split, cohortId, cohorts, navigate])
+
+  return (
+    <div className="cohorts-page" data-selected={Boolean(cohortId)}>
+      <header className="cohorts-page__header">
+        <div>
+          <h1 className="cohorts-page__title">Cohorts</h1>
+          <p className="cohorts-page__lead">Create, manage and run your learning cohorts.</p>
+        </div>
+        <Button variant="primary" icon="plus" style={PILL_BUTTON} onClick={() => setCreating(true)}>Create Cohort</Button>
+      </header>
+
+      <div className="cohorts-page__split">
+        <section className="cohorts-list" aria-label="Your cohorts">
+          <div className="cohorts-list__toolbar">
+            <span className="cohorts-list__count">All ({cohorts.length})</span>
+            <select className="cohorts-list__sort" aria-label="Sort cohorts" value={sort}
+              onChange={(event) => setSort(event.target.value as SortKey)}>
+              {Object.entries(SORTS).map(([key, { label }]) => <option key={key} value={key}>Sort: {label}</option>)}
+            </select>
+          </div>
+
+          {fetching && !data && <p className="cohorts-list__message">Loading…</p>}
+          {error && <p className="cohorts-list__message" role="alert">{error.message}</p>}
+          {data && cohorts.length === 0 && (
+            <p className="cohorts-list__message">No cohorts yet. Create your first one to get started.</p>
+          )}
+          <ul className="cohorts-list__items">
+            {cohorts.map((cohort) => (
+              <li key={cohort.id}><CohortCard cohort={cohort} selected={cohort.id === cohortId} /></li>
+            ))}
+          </ul>
+        </section>
+
+        {cohortId && <CohortDetail key={cohortId} cohortId={cohortId} />}
+      </div>
+
+      {creating && (
+        <CreateCohortModal
+          onClose={() => setCreating(false)}
+          onCreated={(cohort) => {
+            refetch({ requestPolicy: 'network-only' })
+            navigate(`/cohorts/${cohort.id}`)
+          }}
+        />
+      )}
+    </div>
+  )
+}

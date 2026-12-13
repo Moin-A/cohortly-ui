@@ -14,6 +14,11 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  query CohortContent($id: ID!) {\n    cohort(id: $id) {\n      id\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n          }\n        }\n      }\n    }\n  }\n": typeof types.CohortContentDocument,
+    "\n  mutation CreateChapter($cohortId: ID!, $title: String!) {\n    createChapter(cohortId: $cohortId, title: $title) {\n      chapter { id }\n      errors { field message }\n    }\n  }\n": typeof types.CreateChapterDocument,
+    "\n  mutation CreateActivity($chapterId: ID!, $title: String!, $kind: ActivityKind!) {\n    createActivity(chapterId: $chapterId, title: $title, kind: $kind) {\n      activity { id }\n      errors { field message }\n    }\n  }\n": typeof types.CreateActivityDocument,
+    "\n  mutation DeleteChapter($id: ID!) {\n    deleteChapter(id: $id) { id }\n  }\n": typeof types.DeleteChapterDocument,
+    "\n  mutation DeleteActivity($id: ID!) {\n    deleteActivity(id: $id) { id }\n  }\n": typeof types.DeleteActivityDocument,
     "\n  mutation CreateCohort($title: String!, $description: String) {\n    createCohort(title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": typeof types.CreateCohortDocument,
     "\n  mutation UpdateCohort($id: ID!, $title: String!, $description: String) {\n    updateCohort(id: $id, title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": typeof types.UpdateCohortDocument,
     "\n  query Profile {\n    viewer {\n      id\n      email\n      name\n    }\n  }\n": typeof types.ProfileDocument,
@@ -22,6 +27,11 @@ type Documents = {
     "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      canEdit\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n": typeof types.CohortDetailDocument,
 };
 const documents: Documents = {
+    "\n  query CohortContent($id: ID!) {\n    cohort(id: $id) {\n      id\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n          }\n        }\n      }\n    }\n  }\n": types.CohortContentDocument,
+    "\n  mutation CreateChapter($cohortId: ID!, $title: String!) {\n    createChapter(cohortId: $cohortId, title: $title) {\n      chapter { id }\n      errors { field message }\n    }\n  }\n": types.CreateChapterDocument,
+    "\n  mutation CreateActivity($chapterId: ID!, $title: String!, $kind: ActivityKind!) {\n    createActivity(chapterId: $chapterId, title: $title, kind: $kind) {\n      activity { id }\n      errors { field message }\n    }\n  }\n": types.CreateActivityDocument,
+    "\n  mutation DeleteChapter($id: ID!) {\n    deleteChapter(id: $id) { id }\n  }\n": types.DeleteChapterDocument,
+    "\n  mutation DeleteActivity($id: ID!) {\n    deleteActivity(id: $id) { id }\n  }\n": types.DeleteActivityDocument,
     "\n  mutation CreateCohort($title: String!, $description: String) {\n    createCohort(title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": types.CreateCohortDocument,
     "\n  mutation UpdateCohort($id: ID!, $title: String!, $description: String) {\n    updateCohort(id: $id, title: $title, description: $description) {\n      cohort {\n        id\n        title\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": types.UpdateCohortDocument,
     "\n  query Profile {\n    viewer {\n      id\n      email\n      name\n    }\n  }\n": types.ProfileDocument,
@@ -44,6 +54,26 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CohortContent($id: ID!) {\n    cohort(id: $id) {\n      id\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n          }\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query CohortContent($id: ID!) {\n    cohort(id: $id) {\n      id\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n          }\n        }\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateChapter($cohortId: ID!, $title: String!) {\n    createChapter(cohortId: $cohortId, title: $title) {\n      chapter { id }\n      errors { field message }\n    }\n  }\n"): (typeof documents)["\n  mutation CreateChapter($cohortId: ID!, $title: String!) {\n    createChapter(cohortId: $cohortId, title: $title) {\n      chapter { id }\n      errors { field message }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateActivity($chapterId: ID!, $title: String!, $kind: ActivityKind!) {\n    createActivity(chapterId: $chapterId, title: $title, kind: $kind) {\n      activity { id }\n      errors { field message }\n    }\n  }\n"): (typeof documents)["\n  mutation CreateActivity($chapterId: ID!, $title: String!, $kind: ActivityKind!) {\n    createActivity(chapterId: $chapterId, title: $title, kind: $kind) {\n      activity { id }\n      errors { field message }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteChapter($id: ID!) {\n    deleteChapter(id: $id) { id }\n  }\n"): (typeof documents)["\n  mutation DeleteChapter($id: ID!) {\n    deleteChapter(id: $id) { id }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteActivity($id: ID!) {\n    deleteActivity(id: $id) { id }\n  }\n"): (typeof documents)["\n  mutation DeleteActivity($id: ID!) {\n    deleteActivity(id: $id) { id }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

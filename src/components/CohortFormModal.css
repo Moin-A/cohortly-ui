@@ -255,11 +255,24 @@
 }
 
 .cohort-content__chapter-head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
-  border-bottom: 1px solid var(--hairline-soft);
+  padding: var(--space-sm) var(--space-md);
+}
+
+/* Clips the content while useCollapse animates the height. */
+.cohort-content__panel {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The line under the header; inside the panel, so it's clipped too. */
+.cohort-content__panel::before {
+  display: block;
+  border-top: 1px solid var(--hairline-soft);
+  content: '';
 }
 
 .cohort-content__number {
@@ -275,12 +288,60 @@
   color: var(--on-primary);
 }
 
-.cohort-content__chapter-title {
+.cohort-content__toggle {
   flex: 1;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
   font-size: var(--text-body-sm-size);
   font-weight: var(--weight-semibold);
   color: var(--navy);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The whole header toggles the chapter; the remove button sits above this. */
+.cohort-content__toggle::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  content: '';
+}
+
+.cohort-content__toggle:hover::after {
+  background: color-mix(in srgb, var(--navy) 4%, transparent);
+}
+
+.cohort-content__toggle:focus-visible {
+  outline: none;
+}
+
+.cohort-content__toggle:focus-visible::after {
+  box-shadow: var(--focus-ring);
+}
+
+.cohort-content__chapter-head .cohort-content__remove {
+  position: relative;
+  z-index: 1;
+}
+
+.cohort-content__chevron {
+  display: grid;
+  flex: 0 0 auto;
+  color: var(--navy);
+  transition: transform 200ms ease;
+}
+
+.cohort-content__toggle[aria-expanded='true'] ~ .cohort-content__chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cohort-content__chevron {
+    transition: none;
+  }
 }
 
 .cohort-content__activities {

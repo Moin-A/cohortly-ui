@@ -1,12 +1,15 @@
 // Step 2 of the cohort form, Chapters & Activities: the cohort's chapters in
 // order, each with its activities, and small forms to add or remove them.
+// Chapters collapse; one is open at a time (the first to start with, then
+// the one just added or clicked).
 // Every change is saved straight away (GraphQL createChapter, createActivity,
 // deleteChapter, deleteActivity); onChange tells the form something changed.
 import { useId, useState, type FormEvent } from 'react'
 import { Button, Icon } from '@cohortly/ui'
 import { useMutation, useQuery } from 'urql'
 import { graphql } from '../gql'
-import type { ActivityKind } from '../gql/graphql'
+import type { ActivityKind, CohortContentQuery as CohortContent } from '../gql/graphql'
+import { useCollapse } from '../hooks/useCollapse'
 import { PILL_BUTTON } from './buttonStyle'
 
 const CohortContentQuery = graphql(`
@@ -66,6 +69,8 @@ const KINDS: { value: ActivityKind; typename: string; label: string; icon: strin
   { value: 'QUIZ', typename: 'Quiz', label: 'Quiz', icon: 'list-checks' },
 ]
 
+type ChapterContent = NonNullable<CohortContent['cohort']>['chapters'][number]
+
 type Result = { error?: { graphQLErrors: { message: string }[]; message: string }; data?: unknown }
 
 // The message to show for a failed save: the form errors, or the request's.
@@ -110,6 +115,62 @@ function AddActivity({ chapterId, onAdded }: { chapterId: string; onAdded: () =>
   )
 }
 
+// One chapter: a header that opens and closes it, and its activities.
+function Chapter({ chapter, number, open, onToggle, onRemove, onAdded }: {
+  chapter: ChapterContent
+  number: number
+  open: boolean
+  onToggle: () => void
+  onRemove: (kind: 'chapter' | 'activity', id: string, confirmText?: string) => void
+  onAdded: () => void
+}) {
+  const { toggleProps, panelProps } = useCollapse(open)
+  const count = chapter.activities.length
+
+  return (
+    <li className="cohort-content__chapter">
+      <div className="cohort-content__chapter-head">
+        <span className="cohort-content__number">{number}</span>
+        <button type="button" className="cohort-content__toggle" onClick={onToggle} {...toggleProps}>
+          {chapter.title}
+        </button>
+        <button type="button" className="cohort-content__remove" aria-label={`Remove chapter ${chapter.title}`}
+          onClick={() => onRemove('chapter', chapter.id, count
+            ? `Remove “${chapter.title}” and its ${count} ${count === 1 ? 'activity' : 'activities'}?`
+            : undefined)}>
+          <Icon name="trash" size={16} />
+        </button>
+        <span className="cohort-content__chevron"><Icon name="chevron-down" size={18} /></span>
+      </div>
+
+      <div {...panelProps}>
+        <div className="cohort-content__panel">
+          {count > 0 && (
+            <ul className="cohort-content__activities">
+              {chapter.activities.map((activity) => {
+                const kind = KINDS.find((option) => option.typename === activity.item.__typename)
+                return (
+                  <li key={activity.id} className="cohort-content__activity">
+                    <Icon name={kind?.icon ?? 'circle'} size={16} color="var(--teal-deep)" />
+                    <span className="cohort-content__activity-title">{activity.title}</span>
+                    <span className="cohort-content__activity-kind">{kind?.label}</span>
+                    <button type="button" className="cohort-content__remove" aria-label={`Remove activity ${activity.title}`}
+                      onClick={() => onRemove('activity', activity.id)}>
+                      <Icon name="x" size={16} />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+
+          <AddActivity chapterId={chapter.id} onAdded={onAdded} />
+        </div>
+      </div>
+    </li>
+  )
+}
+
 export function CohortContentStep({ cohortId, onChange }: { cohortId: string; onChange: () => void }) {
   const id = useId()
   const [{ data, fetching, error }, refetch] = useQuery({ query: CohortContentQuery, variables: { id: cohortId } })
@@ -119,6 +180,8 @@ export function CohortContentStep({ cohortId, onChange }: { cohortId: string; on
   const [, deleteChapter] = useMutation(DeleteChapterMutation)
   const [, deleteActivity] = useMutation(DeleteActivityMutation)
   const [removeError, setRemoveError] = useState<string>()
+  // undefined until the teacher picks one; null when they've closed them all.
+  const [pickedId, setPickedId] = useState<string | null>()
 
   function changed() {
     refetch({ requestPolicy: 'network-only' })
@@ -133,6 +196,7 @@ export function CohortContentStep({ cohortId, onChange }: { cohortId: string; on
     setChapterError(message)
     if (message) return
     setChapterTitle('')
+    setPickedId(result.data?.createChapter.chapter?.id)
     changed()
   }
 
@@ -146,6 +210,7 @@ export function CohortContentStep({ cohortId, onChange }: { cohortId: string; on
   if (fetching && !data) return <p className="cohort-content__message">Loading chapters…</p>
   if (error) return <p className="cohort-content__message" role="alert">{error.message}</p>
   const chapters = data?.cohort?.chapters ?? []
+  const openId = pickedId === undefined ? chapters[0]?.id : pickedId
 
   return (
     <div className="cohort-content">
@@ -155,39 +220,9 @@ export function CohortContentStep({ cohortId, onChange }: { cohortId: string; on
 
       <ol className="cohort-content__chapters">
         {chapters.map((chapter, index) => (
-          <li key={chapter.id} className="cohort-content__chapter">
-            <div className="cohort-content__chapter-head">
-              <span className="cohort-content__number">{index + 1}</span>
-              <span className="cohort-content__chapter-title">{chapter.title}</span>
-              <button type="button" className="cohort-content__remove" aria-label={`Remove chapter ${chapter.title}`}
-                onClick={() => remove('chapter', chapter.id, chapter.activities.length
-                  ? `Remove “${chapter.title}” and its ${chapter.activities.length} ${chapter.activities.length === 1 ? 'activity' : 'activities'}?`
-                  : undefined)}>
-                <Icon name="trash" size={16} />
-              </button>
-            </div>
-
-            {chapter.activities.length > 0 && (
-              <ul className="cohort-content__activities">
-                {chapter.activities.map((activity) => {
-                  const kind = KINDS.find((option) => option.typename === activity.item.__typename)
-                  return (
-                    <li key={activity.id} className="cohort-content__activity">
-                      <Icon name={kind?.icon ?? 'circle'} size={16} color="var(--teal-deep)" />
-                      <span className="cohort-content__activity-title">{activity.title}</span>
-                      <span className="cohort-content__activity-kind">{kind?.label}</span>
-                      <button type="button" className="cohort-content__remove" aria-label={`Remove activity ${activity.title}`}
-                        onClick={() => remove('activity', activity.id)}>
-                        <Icon name="x" size={16} />
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-
-            <AddActivity chapterId={chapter.id} onAdded={changed} />
-          </li>
+          <Chapter key={chapter.id} chapter={chapter} number={index + 1} open={chapter.id === openId}
+            onToggle={() => setPickedId(chapter.id === openId ? null : chapter.id)}
+            onRemove={remove} onAdded={changed} />
         ))}
       </ol>
       {removeError && <p className="cohort-field__error" role="alert">{removeError}</p>}

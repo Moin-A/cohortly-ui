@@ -10,7 +10,7 @@ import { useMutation, useQuery } from 'urql'
 import { graphql } from '../gql'
 import type { ActivityKind, CohortContentQuery as CohortContent } from '../gql/graphql'
 import { useCollapse } from '../hooks/useCollapse'
-import { PILL_BUTTON } from './buttonStyle'
+import { COMPACT_PILL_BUTTON, PILL_BUTTON } from './buttonStyle'
 
 const CohortContentQuery = graphql(`
   query CohortContent($id: ID!) {
@@ -107,7 +107,7 @@ function AddActivity({ chapterId, onAdded }: { chapterId: string; onAdded: () =>
         onChange={(event) => setKind(event.target.value as ActivityKind)}>
         {KINDS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
-      <Button variant="secondary" size="sm" icon="plus" type="submit" style={PILL_BUTTON} disabled={fetching || !title.trim()}>
+      <Button variant="secondary" size="sm" icon="plus" type="submit" style={COMPACT_PILL_BUTTON} disabled={fetching || !title.trim()}>
         Add
       </Button>
       {error && <p className="cohort-field__error cohort-content__error" role="alert">{error}</p>}

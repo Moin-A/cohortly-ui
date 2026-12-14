@@ -219,8 +219,12 @@
 }
 
 /* Step 2, Chapters & Activities (CohortContentStep.tsx) */
-/* Kept compact, so a long list of chapters fits. */
+/* Kept compact, so a long list of chapters fits. The minimum height holds four
+   chapters, one of them open with six activities, and the Add Chapter row, so
+   the dialog doesn't resize as a short list changes. */
 .cohort-content {
+  flex-shrink: 0;
+  min-height: 400px;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
@@ -398,6 +402,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs);
+}
+
+.cohort-content__add--chapter {
+  margin-top: auto;
 }
 
 .cohort-content__add--activity {

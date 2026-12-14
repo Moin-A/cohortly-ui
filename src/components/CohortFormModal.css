@@ -17,6 +17,9 @@
   /* The row can't grow past max-height, so the form scrolls instead. */
   grid-template-rows: minmax(0, 1fr);
   width: min(820px, 100%);
+  /* Fits Basic Details, or four chapters with one open, so the dialog keeps its
+     size between steps. Never taller than max-height, in a short window. */
+  min-height: min(480px, 100vh - 2 * var(--space-lg));
   max-height: calc(100vh - 2 * var(--space-lg));
   overflow: hidden;
   border-radius: var(--radius-xl, 20px);
@@ -219,12 +222,10 @@
 }
 
 /* Step 2, Chapters & Activities (CohortContentStep.tsx) */
-/* Kept compact, so a long list of chapters fits. The minimum height holds four
-   chapters, one of them open with six activities, and the Add Chapter row, so
-   the dialog doesn't resize as a short list changes. */
+/* Kept compact, so a long list of chapters fits. Fills the dialog's height, with
+   Add Chapter at the bottom. */
 .cohort-content {
-  flex-shrink: 0;
-  min-height: 400px;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
@@ -469,6 +470,10 @@
   object-fit: cover;
 }
 
+.cohort-modal__main > :has(+ .cohort-modal__footer) {
+  margin-bottom: var(--space-lg);
+}
+
 .cohort-modal__footer {
   display: flex;
   justify-content: flex-end;
@@ -476,7 +481,8 @@
   /* Stays in view when the form scrolls in a short window. */
   position: sticky;
   bottom: calc(-1 * var(--space-lg));
-  margin: var(--space-lg) calc(-1 * var(--space-xl)) calc(-1 * var(--space-lg));
+  /* Auto: at the dialog's bottom when the step is shorter than it. */
+  margin: auto calc(-1 * var(--space-xl)) calc(-1 * var(--space-lg));
   padding: var(--space-md) var(--space-xl) var(--space-lg);
   border-top: 1px solid var(--hairline-soft);
   background: var(--surface-card);
@@ -518,10 +524,6 @@
   .cohort-modal__footer {
     margin-inline: calc(-1 * var(--space-lg));
     padding-inline: var(--space-lg);
-  }
-
-  .cohort-modal__footer {
-    margin-top: auto;
   }
 
   .cohort-modal__footer > * {

@@ -6,3 +6,6 @@ export const PILL_BUTTON = {
   padding: '10px 22px',
   fontSize: 'var(--text-body-sm-size)',
 }
+
+// The same, for tight rows next to a small input.
+export const COMPACT_PILL_BUTTON = { ...PILL_BUTTON, padding: '5px 16px' }

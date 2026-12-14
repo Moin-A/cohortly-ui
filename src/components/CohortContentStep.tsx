@@ -207,7 +207,7 @@ export function CohortContentStep({ cohortId, onChange }: { cohortId: string; on
     if (!result.error) changed()
   }
 
-  if (fetching && !data) return <p className="cohort-content__message">Loading chapters…</p>
+  if (fetching && !data) return <div className="cohort-content"><p className="cohort-content__message">Loading chapters…</p></div>
   if (error) return <p className="cohort-content__message" role="alert">{error.message}</p>
   const chapters = data?.cohort?.chapters ?? []
   const openId = pickedId === undefined ? chapters[0]?.id : pickedId

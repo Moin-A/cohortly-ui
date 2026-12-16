@@ -16,6 +16,7 @@ import { CohortFormModal } from '../components/CohortFormModal'
 import { graphql } from '../gql'
 import type { CohortDetailQuery, CohortsListQuery } from '../gql/graphql'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { priceLabel } from '../money'
 import './CohortsPage.css'
 
 const CohortsListQueryDoc = graphql(`
@@ -43,6 +44,8 @@ const CohortDetailQueryDoc = graphql(`
       endsAt
       scheduleStatus
       studentCount
+      pricePaise
+      capacity
       canEdit
       chapters {
         id
@@ -290,7 +293,16 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
             <h3 className="cohort-rail__title">Students</h3>
             <p className="cohort-rail__value">
               <Icon name="users" size={18} color="var(--teal-deep)" />
-              {cohort.studentCount} {cohort.studentCount === 1 ? 'student' : 'students'}
+              {cohort.capacity
+                ? `${cohort.studentCount} of ${cohort.capacity} ${cohort.capacity === 1 ? 'seat' : 'seats'} taken`
+                : `${cohort.studentCount} ${cohort.studentCount === 1 ? 'student' : 'students'}`}
+            </p>
+          </section>
+          <section className="cohort-rail__section">
+            <h3 className="cohort-rail__title">Price</h3>
+            <p className="cohort-rail__value">
+              <Icon name="indian-rupee" size={18} color="var(--teal-deep)" />
+              {priceLabel(cohort.pricePaise)}
             </p>
           </section>
           <section className="cohort-rail__section">

@@ -35,6 +35,7 @@ type Pricing = NonNullable<CohortPricing['cohort']>
 interface Props {
   // The dialog's close button and step title.
   header: ReactNode
+  submitLabel: string
   onBack: () => void
   onSaved: () => void
 }
@@ -46,7 +47,7 @@ function seatsHint({ maxCapacity, studentCount }: Pricing): string {
   return `Your plan has up to ${maxCapacity} ${maxCapacity === 1 ? 'seat' : 'seats'} for this cohort.${enrolled}`
 }
 
-function PricingForm({ cohort, header, onBack, onSaved }: Props & { cohort: Pricing }) {
+function PricingForm({ cohort, header, submitLabel, onBack, onSaved }: Props & { cohort: Pricing }) {
   const id = useId()
   const [price, setPrice] = useState(cohort.pricePaise ? String(cohort.pricePaise / 100) : '')
   const [seats, setSeats] = useState(cohort.capacity ? String(cohort.capacity) : '')
@@ -105,8 +106,8 @@ function PricingForm({ cohort, header, onBack, onSaved }: Props & { cohort: Pric
       <div className="cohort-modal__footer">
         {errors.form && <p className="cohort-modal__error" role="alert">{errors.form}</p>}
         <Button variant="secondary" type="button" icon="arrow-left" onClick={onBack} style={PILL_BUTTON}>Back</Button>
-        <Button variant="primary" type="submit" icon="check" style={PILL_BUTTON} disabled={saving}>
-          {saving ? 'Saving…' : 'Save & Finish'}
+        <Button variant="primary" type="submit" icon="arrow-right" iconPosition="right" style={PILL_BUTTON} disabled={saving}>
+          {saving ? 'Saving…' : submitLabel}
         </Button>
       </div>
     </form>

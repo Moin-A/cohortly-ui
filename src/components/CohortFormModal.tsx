@@ -1,14 +1,17 @@
 // The cohort form in a dialog (from the Create Cohort Modal design), for
-// creating a cohort or editing one (pass `cohort`). Of its five steps, three
-// are built:
+// creating a cohort or editing one (pass `cohort`). Its five steps:
 //
 // 1. Basic Details: Next saves them (GraphQL createCohort, or updateCohort
 //    once the cohort exists), then the image over REST (it's a file).
 // 2. Chapters & Activities (CohortContentStep): add and remove them; each
 //    change is saved straight away.
-// 3. Pricing & Seats (CohortPricingStep): Save & Finish saves and closes.
+// 3. Pricing & Seats (CohortPricingStep): Next saves them.
+// 4. Settings: a placeholder, nothing to set yet.
+// 5. Review & Create (CohortReviewStep): everything, with an Edit button per
+//    step. A step opened from there returns there. Submit publishes the cohort
+//    and shows its join link.
 //
-// Closing after anything was saved (Save & Finish, Cancel, × or Escape) hands the
+// Closing after anything was saved (Done, Cancel, × or Escape) hands the
 // cohort to onSaved.
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, Icon } from '@cohortly/ui'
@@ -19,9 +22,11 @@ import art from '../assets/illustrations/dashboard-greeting.webp'
 import { PILL_BUTTON } from './buttonStyle'
 import { CohortContentStep } from './CohortContentStep'
 import { CohortPricingStep } from './CohortPricingStep'
+import { CohortReviewStep } from './CohortReviewStep'
 import './CohortFormModal.css'
 
 const STEPS = ['Basic Details', 'Chapters & Activities', 'Pricing & Seats', 'Settings', 'Review & Create']
+const REVIEW = STEPS.length - 1
 const DESCRIPTION_LIMIT = 500
 
 const CreateCohortMutation = graphql(`
@@ -109,6 +114,8 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
 }) {
   const id = useId()
   const [step, setStep] = useState(0)
+  // Whether this step was opened from the review, to go back there after it.
+  const [fromReview, setFromReview] = useState(false)
   const [title, setTitle] = useState(editing?.title ?? '')
   const [description, setDescription] = useState(editing?.description ?? '')
   // The cohort once it exists (from the start when editing): saving step 1
@@ -131,6 +138,14 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
   const chosenPreview = useMemo(() => image && URL.createObjectURL(image), [image])
   useEffect(() => () => { if (chosenPreview) URL.revokeObjectURL(chosenPreview) }, [chosenPreview])
   const preview = chosenPreview ?? (removeImage ? null : currentImageUrl)
+
+  function goTo(next: number) {
+    setFromReview(false)
+    setStep(next)
+  }
+  const goNext = () => goTo(fromReview ? REVIEW : step + 1)
+  const goBack = () => goTo(fromReview ? REVIEW : step - 1)
+  const nextLabel = fromReview ? 'Save & Review' : `Next: ${STEPS[step + 1]}`
 
   const clearError = (field: string) => setErrors((current) => ({ ...current, [field]: undefined }))
 
@@ -185,7 +200,7 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
       }
     }
 
-    setStep(1)
+    goNext()
   }
 
   // Escape closes; the page behind doesn't scroll while the dialog is open.
@@ -206,7 +221,7 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
     </button>
   )
 
-  // The top of steps 2 and 3.
+  // The top of every step after the first.
   const stepHeader = (lead: string) => (
     <>
       {closeButton}
@@ -279,9 +294,11 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
 
             <div className="cohort-modal__footer">
               {errors.form && <p className="cohort-modal__error" role="alert">{errors.form}</p>}
-              <Button variant="secondary" type="button" onClick={close} style={PILL_BUTTON}>Cancel</Button>
+              {fromReview
+                ? <Button variant="secondary" type="button" icon="arrow-left" onClick={goBack} style={PILL_BUTTON}>Back</Button>
+                : <Button variant="secondary" type="button" onClick={close} style={PILL_BUTTON}>Cancel</Button>}
               <Button variant="primary" type="submit" icon="arrow-right" iconPosition="right" style={PILL_BUTTON} disabled={saving}>
-                {saving ? 'Saving…' : 'Next: Chapters & Activities'}
+                {saving ? 'Saving…' : nextLabel}
               </Button>
             </div>
           </form>
@@ -292,21 +309,34 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
             {cohortId && <CohortContentStep cohortId={cohortId} onChange={() => setChanged(true)} />}
 
             <div className="cohort-modal__footer">
-              <Button variant="secondary" type="button" icon="arrow-left" onClick={() => setStep(0)} style={PILL_BUTTON}>
+              <Button variant="secondary" type="button" icon="arrow-left" onClick={goBack} style={PILL_BUTTON}>
                 Back
               </Button>
-              <Button variant="primary" type="button" icon="arrow-right" iconPosition="right" onClick={() => setStep(2)} style={PILL_BUTTON}>
-                Next: Pricing &amp; Seats
+              <Button variant="primary" type="button" icon="arrow-right" iconPosition="right" onClick={goNext} style={PILL_BUTTON}>
+                {nextLabel}
+              </Button>
+            </div>
+          </div>
+        ) : step === 2 ? cohortId && (
+          <CohortPricingStep cohortId={cohortId} header={stepHeader('What students pay to join, and how many can.')}
+            submitLabel={nextLabel} onBack={goBack}
+            onSaved={() => { setChanged(true); goNext() }} />
+        ) : step === 3 ? (
+          <div className="cohort-modal__main">
+            {stepHeader('Extra options for your cohort.')}
+            <p className="cohort-content__message cohort-modal__loading">Nothing to set here yet. Settings are coming soon.</p>
+            <div className="cohort-modal__footer">
+              <Button variant="secondary" type="button" icon="arrow-left" onClick={goBack} style={PILL_BUTTON}>Back</Button>
+              <Button variant="primary" type="button" icon="arrow-right" iconPosition="right" onClick={goNext} style={PILL_BUTTON}>
+                {nextLabel}
               </Button>
             </div>
           </div>
         ) : cohortId && (
-          <CohortPricingStep cohortId={cohortId} header={stepHeader('What students pay to join, and how many can.')}
-            onBack={() => setStep(1)}
-            onSaved={() => {
-              onSaved?.({ id: cohortId, title: title.trim() })
-              onClose()
-            }} />
+          <CohortReviewStep cohortId={cohortId} steps={STEPS} closeButton={closeButton}
+            header={stepHeader('Check everything, and change what you need to.')}
+            onEdit={(index) => { setFromReview(true); setStep(index) }}
+            onBack={goBack} onSubmitted={() => setChanged(true)} onClose={close} />
         )}
       </div>
     </div>

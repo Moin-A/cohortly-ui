@@ -1,0 +1,26 @@
+.join-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.join-link__url {
+  flex: 1 1 160px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-input);
+  background: var(--surface-page);
+  font: inherit;
+  font-size: var(--text-caption-size);
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+
+.join-link__url:focus {
+  outline: none;
+  border-color: var(--teal-deep);
+  box-shadow: 0 0 0 3px var(--teal-tint);
+}

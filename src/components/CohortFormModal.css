@@ -248,6 +248,114 @@
   margin-top: var(--space-lg);
 }
 
+/* Step 5, Review & Create (CohortReviewStep.tsx) */
+.cohort-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+}
+
+.cohort-review__section {
+  padding: var(--space-sm);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-md);
+  font-size: var(--text-caption-size);
+  color: var(--slate);
+}
+
+.cohort-review__head,
+.cohort-review__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.cohort-review__head {
+  margin-bottom: var(--space-xs);
+}
+
+.cohort-review__title {
+  font-size: var(--text-body-sm-size);
+  font-weight: var(--weight-bold);
+  color: var(--navy);
+}
+
+.cohort-review__edit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  color: var(--teal-deep);
+  cursor: pointer;
+}
+
+.cohort-review__edit:hover {
+  text-decoration: underline;
+}
+
+.cohort-review__edit:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cohort-review__details {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.cohort-review__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cohort-review__name,
+.cohort-review__value {
+  min-width: 0;
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.cohort-review__description {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.cohort-review__chapters,
+.cohort-review__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* After Submit: the link to share. */
+.cohort-ready {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(420px, 100%);
+  margin: auto;
+  padding: var(--space-lg) 0;
+  text-align: center;
+}
+
+.cohort-ready .join-link {
+  width: 100%;
+  margin-top: var(--space-md);
+}
+
 /* For screen readers only (labels the design doesn't show). */
 .visually-hidden {
   position: absolute;

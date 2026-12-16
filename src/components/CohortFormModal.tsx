@@ -1,13 +1,14 @@
 // The cohort form in a dialog (from the Create Cohort Modal design), for
-// creating a cohort or editing one (pass `cohort`). Of its five steps, two
+// creating a cohort or editing one (pass `cohort`). Of its five steps, three
 // are built:
 //
 // 1. Basic Details: Next saves them (GraphQL createCohort, or updateCohort
 //    once the cohort exists), then the image over REST (it's a file).
 // 2. Chapters & Activities (CohortContentStep): add and remove them; each
-//    change is saved straight away. Back returns to step 1; Done closes.
+//    change is saved straight away.
+// 3. Pricing & Seats (CohortPricingStep): Save & Finish saves and closes.
 //
-// Closing after anything was saved (Done, Cancel, × or Escape) hands the
+// Closing after anything was saved (Save & Finish, Cancel, × or Escape) hands the
 // cohort to onSaved.
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, Icon } from '@cohortly/ui'
@@ -17,6 +18,7 @@ import { graphql } from '../gql'
 import art from '../assets/illustrations/dashboard-greeting.webp'
 import { PILL_BUTTON } from './buttonStyle'
 import { CohortContentStep } from './CohortContentStep'
+import { CohortPricingStep } from './CohortPricingStep'
 import './CohortFormModal.css'
 
 const STEPS = ['Basic Details', 'Chapters & Activities', 'Pricing & Seats', 'Settings', 'Review & Create']
@@ -204,6 +206,16 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
     </button>
   )
 
+  // The top of steps 2 and 3.
+  const stepHeader = (lead: string) => (
+    <>
+      {closeButton}
+      <p className="cohort-modal__step-count">Step {step + 1} of {STEPS.length}</p>
+      <h3 className="cohort-modal__step-title">{STEPS[step]}</h3>
+      <p className="cohort-modal__step-lead">{lead}</p>
+    </>
+  )
+
   return (
     <div className="cohort-modal__scrim" onClick={close}>
       <div className="cohort-modal" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}
@@ -273,12 +285,9 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
               </Button>
             </div>
           </form>
-        ) : (
+        ) : step === 1 ? (
           <div className="cohort-modal__main">
-            {closeButton}
-            <p className="cohort-modal__step-count">Step 2 of {STEPS.length}</p>
-            <h3 className="cohort-modal__step-title">Chapters &amp; Activities</h3>
-            <p className="cohort-modal__step-lead">Group the cohort into chapters, and add what learners do in each.</p>
+            {stepHeader('Group the cohort into chapters, and add what learners do in each.')}
 
             {cohortId && <CohortContentStep cohortId={cohortId} onChange={() => setChanged(true)} />}
 
@@ -286,9 +295,18 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
               <Button variant="secondary" type="button" icon="arrow-left" onClick={() => setStep(0)} style={PILL_BUTTON}>
                 Back
               </Button>
-              <Button variant="primary" type="button" icon="check" onClick={close} style={PILL_BUTTON}>Done</Button>
+              <Button variant="primary" type="button" icon="arrow-right" iconPosition="right" onClick={() => setStep(2)} style={PILL_BUTTON}>
+                Next: Pricing &amp; Seats
+              </Button>
             </div>
           </div>
+        ) : cohortId && (
+          <CohortPricingStep cohortId={cohortId} header={stepHeader('What students pay to join, and how many can.')}
+            onBack={() => setStep(1)}
+            onSaved={() => {
+              onSaved?.({ id: cohortId, title: title.trim() })
+              onClose()
+            }} />
         )}
       </div>
     </div>

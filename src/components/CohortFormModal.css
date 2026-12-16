@@ -177,6 +177,15 @@
   color: var(--semantic-error);
 }
 
+.cohort-field__hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  margin: 0;
+  font-size: var(--text-caption-size);
+  color: var(--slate);
+}
+
 .cohort-field__error,
 .cohort-modal__error {
   margin: 0;
@@ -209,6 +218,34 @@
 
 .cohort-input--sm {
   height: 32px;
+}
+
+.cohort-input:disabled {
+  background: var(--surface-sunken);
+  color: var(--slate);
+  cursor: not-allowed;
+}
+
+/* Step 3, Pricing & Seats (CohortPricingStep.tsx) */
+.cohort-price {
+  position: relative;
+}
+
+.cohort-price__symbol {
+  position: absolute;
+  inset: 0 auto 0 var(--space-sm);
+  display: grid;
+  place-items: center;
+  font-size: var(--text-body-sm-size);
+  color: var(--slate);
+}
+
+.cohort-price__input {
+  padding-left: var(--space-xl);
+}
+
+.cohort-modal__loading {
+  margin-top: var(--space-lg);
 }
 
 /* For screen readers only (labels the design doesn't show). */

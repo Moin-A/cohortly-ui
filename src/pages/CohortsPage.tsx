@@ -13,6 +13,7 @@ import { useQuery } from 'urql'
 import { Button, Icon } from '@cohortly/ui'
 import { PILL_BUTTON } from '../components/buttonStyle'
 import { CohortFormModal } from '../components/CohortFormModal'
+import { JoinLink } from '../components/JoinLink'
 import { graphql } from '../gql'
 import type { CohortDetailQuery, CohortsListQuery } from '../gql/graphql'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -46,6 +47,8 @@ const CohortDetailQueryDoc = graphql(`
       studentCount
       pricePaise
       capacity
+      status
+      joinUrl
       canEdit
       chapters {
         id
@@ -289,6 +292,14 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
         </div>
 
         <aside className="cohort-detail__rail">
+          {(cohort.joinUrl || (cohort.canEdit && cohort.status === 'draft')) && (
+            <section className="cohort-rail__section">
+              <h3 className="cohort-rail__title">Join link</h3>
+              <div className="cohort-rail__value">
+                {cohort.joinUrl ? <JoinLink url={cohort.joinUrl} /> : 'Submit the cohort to get a link to share: Edit, then Review & Create.'}
+              </div>
+            </section>
+          )}
           <section className="cohort-rail__section">
             <h3 className="cohort-rail__title">Students</h3>
             <p className="cohort-rail__value">

@@ -8,6 +8,7 @@ import { AuthScreen, type AuthMode, type Role } from './pages/AuthPage'
 import { CohortsPage } from './pages/CohortsPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { GoLivePage } from './pages/GoLivePage'
+import { WatchPage } from './pages/WatchPage'
 import { LandingPage } from './pages/LandingPage'
 import './App.css'
 
@@ -105,7 +106,7 @@ function AppRoutes() {
         <Route element={<Provider value={graphqlClient}><SignedIn user={user} onSignOut={signOut} /></Provider>}>
           <Route path={HOME_PATH} element={<DashboardPage user={user} />} />
           <Route path="/cohorts/:cohortId?" element={<CohortsPage user={user} />} />
-          <Route path="/cohorts/:cohortId/live" element={<GoLivePage />} />
+          <Route path="/cohorts/:cohortId/live" element={user.role === 'teacher' ? <GoLivePage /> : <WatchPage />} />
         </Route>
       ) : (
         <Route path={HOME_PATH} element={<LandingPage />} />

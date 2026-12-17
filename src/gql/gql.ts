@@ -30,6 +30,7 @@ type Documents = {
     "\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n": typeof types.CohortsListDocument,
     "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      pricePaise\n      capacity\n      status\n      joinUrl\n      canEdit\n      liveSession { id status }\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n": typeof types.CohortDetailDocument,
     "\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n": typeof types.GoLiveDocument,
+    "\n  query Watch($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      liveSession { id status }\n    }\n  }\n": typeof types.WatchDocument,
 };
 const documents: Documents = {
     "\n  query CohortContent($id: ID!) {\n    cohort(id: $id) {\n      id\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n          }\n        }\n      }\n    }\n  }\n": types.CohortContentDocument,
@@ -48,6 +49,7 @@ const documents: Documents = {
     "\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n": types.CohortsListDocument,
     "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      pricePaise\n      capacity\n      status\n      joinUrl\n      canEdit\n      liveSession { id status }\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n": types.CohortDetailDocument,
     "\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n": types.GoLiveDocument,
+    "\n  query Watch($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      liveSession { id status }\n    }\n  }\n": types.WatchDocument,
 };
 
 /**
@@ -128,6 +130,10 @@ export function graphql(source: "\n  query CohortDetail($id: ID!) {\n    cohort(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n"): (typeof documents)["\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Watch($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      liveSession { id status }\n    }\n  }\n"): (typeof documents)["\n  query Watch($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      liveSession { id status }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

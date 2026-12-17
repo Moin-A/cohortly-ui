@@ -3,8 +3,7 @@
 // key). Resolves when the class is live; the video itself flows once the
 // connection's state becomes "connected".
 import { api } from '../api'
-
-const ICE_SERVERS = [{ urls: 'stun:stun.cloudflare.com:3478' }]
+import { ICE_SERVERS } from './iceServers'
 
 export async function publishStream(liveSessionId: string | number, stream: MediaStream) {
   const connection = new RTCPeerConnection({ iceServers: ICE_SERVERS, bundlePolicy: 'max-bundle' })

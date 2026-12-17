@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useQuery } from 'urql'
 import { Button, Icon } from '@cohortly/ui'
+import type { User } from '../api'
 import { PILL_BUTTON } from '../components/buttonStyle'
 import { CohortFormModal } from '../components/CohortFormModal'
 import { JoinLink } from '../components/JoinLink'
@@ -50,6 +51,7 @@ const CohortDetailQueryDoc = graphql(`
       status
       joinUrl
       canEdit
+      liveSession { id status }
       chapters {
         id
         title
@@ -219,7 +221,8 @@ function upcomingSessions(cohort: DetailCohort) {
 }
 
 function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: () => void }) {
-  const [{ data, fetching, error }, refetch] = useQuery({ query: CohortDetailQueryDoc, variables: { id: cohortId } })
+  const [{ data, fetching, error }, refetch] = useQuery({ query: CohortDetailQueryDoc, variables: { id: cohortId }, requestPolicy: 'cache-and-network' })
+  const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
 
   if (fetching && !data) return <div className="cohort-detail cohort-detail--message">Loading…</div>
@@ -239,10 +242,12 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
           {cohort.description && <p className="cohort-detail__description">{cohort.description}</p>}
         </div>
         {cohort.canEdit && (
-          <Button variant="secondary" size="sm" icon="pencil" className="cohort-detail__edit" style={PILL_BUTTON}
-            onClick={() => setEditing(true)}>
-            Edit
-          </Button>
+          <div className="cohort-detail__actions">
+            <Button variant="primary" size="sm" icon="radio" style={PILL_BUTTON} onClick={() => navigate(`/cohorts/${cohort.id}/live`)}>
+              {cohort.liveSession?.status === 'live' ? 'Rejoin class' : 'Go live'}
+            </Button>
+            <Button variant="secondary" size="sm" icon="pencil" style={PILL_BUTTON} onClick={() => setEditing(true)}>Edit</Button>
+          </div>
         )}
       </header>
 
@@ -329,7 +334,8 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
   )
 }
 
-export function CohortsPage() {
+export function CohortsPage({ user }: { user: User }) {
+  const teaches = user.role === 'teacher'
   const { cohortId } = useParams()
   const navigate = useNavigate()
   const split = useMediaQuery(SPLIT)
@@ -349,9 +355,13 @@ export function CohortsPage() {
       <header className="cohorts-page__header">
         <div>
           <h1 className="cohorts-page__title">Cohorts</h1>
-          <p className="cohorts-page__lead">Create, manage and run your learning cohorts.</p>
+          <p className="cohorts-page__lead">
+            {teaches ? 'Create, manage and run your learning cohorts.' : "The cohorts you've joined."}
+          </p>
         </div>
-        <Button variant="primary" icon="plus" style={PILL_BUTTON} onClick={() => setCreating(true)}>Create Cohort</Button>
+        {teaches && (
+          <Button variant="primary" icon="plus" style={PILL_BUTTON} onClick={() => setCreating(true)}>Create Cohort</Button>
+        )}
       </header>
 
       <div className="cohorts-page__split">
@@ -367,7 +377,9 @@ export function CohortsPage() {
           {fetching && !data && <p className="cohorts-list__message">Loading…</p>}
           {error && <p className="cohorts-list__message" role="alert">{error.message}</p>}
           {data && cohorts.length === 0 && (
-            <p className="cohorts-list__message">No cohorts yet. Create your first one to get started.</p>
+            <p className="cohorts-list__message">
+              {teaches ? 'No cohorts yet. Create your first one to get started.' : 'Open the link your teacher sent you to join a cohort.'}
+            </p>
           )}
           <ul className="cohorts-list__items">
             {cohorts.map((cohort) => (

@@ -2,6 +2,7 @@
 // the top: the greeting and the two main actions, which don't do anything
 // yet. Stats, revenue, sessions and cohorts come below as they're built.
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Button } from '@cohortly/ui'
 import type { User } from '../api'
 import { PILL_BUTTON } from '../components/buttonStyle'
@@ -18,6 +19,7 @@ function partOfDay(hour = new Date().getHours()) {
 export function DashboardPage({ user }: { user: User }) {
   const firstName = user.name?.trim().split(/\s+/)[0]
   const [creating, setCreating] = useState(false)
+  const navigate = useNavigate()
   return (
     <div className="dashboard">
       <section className="dashboard-greeting">
@@ -36,8 +38,14 @@ export function DashboardPage({ user }: { user: User }) {
       </section>
 
       <div className="dashboard-actions">
-        <Button variant="primary" icon="plus" className="dashboard-actions__button" style={PILL_BUTTON} onClick={() => setCreating(true)}>Create Cohort</Button>
-        <Button variant="secondary" icon="link" className="dashboard-actions__button" style={PILL_BUTTON}>Share Invite Link</Button>
+        {user.role === 'teacher' ? (
+          <>
+            <Button variant="primary" icon="plus" className="dashboard-actions__button" style={PILL_BUTTON} onClick={() => setCreating(true)}>Create Cohort</Button>
+            <Button variant="secondary" icon="link" className="dashboard-actions__button" style={PILL_BUTTON}>Share Invite Link</Button>
+          </>
+        ) : (
+          <Button variant="primary" icon="layers" className="dashboard-actions__button" style={PILL_BUTTON} onClick={() => navigate('/cohorts')}>My cohorts</Button>
+        )}
       </div>
 
       {creating && <CohortFormModal onClose={() => setCreating(false)} />}

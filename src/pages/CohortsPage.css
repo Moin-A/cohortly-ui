@@ -266,8 +266,22 @@
   min-width: 0;
 }
 
-.cohort-detail__edit {
+.cohort-detail__actions {
+  display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Phones: under the title, which needs the width. */
+@media (max-width: 767px) {
+  .cohort-detail__header {
+    flex-wrap: wrap;
+  }
+
+  .cohort-detail__actions {
+    flex-basis: 100%;
+  }
 }
 
 .cohort-detail__title {

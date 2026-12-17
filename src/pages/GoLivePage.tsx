@@ -9,6 +9,7 @@ import { api, ApiError } from '../api'
 import { PILL_BUTTON } from '../components/buttonStyle'
 import { graphql } from '../gql'
 import { publishStream } from '../live/publishStream'
+import { recordStream, type Recording } from '../live/recordStream'
 import { useCamera } from '../live/useCamera'
 import './LivePage.css'
 
@@ -25,6 +26,9 @@ const GoLiveQueryDoc = graphql(`
 
 // lost: the connection broke and won't come back by itself.
 type Phase = 'preview' | 'connecting' | 'live' | 'lost' | 'ended'
+
+// The recording, which goes on by itself when the live connection drops.
+type Saving = 'none' | 'recording' | 'saving' | 'saved' | 'failed'
 
 function messageFor(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Something went wrong. Check your internet and try again.'
@@ -79,21 +83,48 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
   const [confirming, setConfirming] = useState(false)
   const [ending, setEnding] = useState(false)
 
+  const recording = useRef<Recording | null>(null)
+  const [saving, setSaving] = useState<Saving>('none')
+
   const onAir = phase === 'connecting' || phase === 'live' || phase === 'lost'
 
   useEffect(() => {
     if (video.current) video.current.srcObject = stream
   }, [stream])
 
-  useEffect(() => () => connection.current?.close(), [])
+  useEffect(() => () => {
+    connection.current?.close()
+    recording.current?.finish().catch(() => {}) // carries on while the app stays open
+  }, [])
 
-  // Ask before closing the tab in the middle of a class.
+  // Ask before closing the tab in the middle of a class, or of saving it.
+  const busy = onAir || saving === 'saving'
   useEffect(() => {
-    if (!onAir) return
+    if (!busy) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [onAir])
+  }, [busy])
+
+  function startRecording(id: string) {
+    if (!stream || recording.current) return // a reconnect: still recording
+    recording.current = recordStream(id, stream, () => {
+      recording.current = null
+      setSaving('failed')
+    })
+    setSaving(recording.current ? 'recording' : 'failed')
+  }
+
+  async function saveRecording() {
+    if (!recording.current) return
+    setSaving('saving')
+    try {
+      await recording.current.finish()
+      setSaving('saved')
+    } catch {
+      setSaving('failed')
+    }
+  }
 
   async function goLive() {
     if (!stream) return
@@ -107,6 +138,7 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
       const { connection: opened, liveSession } = await publishStream(id, stream)
       connection.current = opened
       setStartedAt(liveSession.started_at)
+      startRecording(id)
 
       const follow = () => {
         if (connection.current !== opened) return // replaced by a newer one
@@ -136,6 +168,7 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
       await api.live.end(sessionId)
       connection.current?.close()
       connection.current = null
+      saveRecording() // before the camera stops; not awaited
       stop()
       setPhase('ended')
       onChanged()
@@ -152,6 +185,9 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
       <div className="live__message">
         <Icon name="circle-check" size={32} color="var(--teal-deep)" />
         <h2 className="live__message-title">Class ended</h2>
+        {saving === 'saving' && <p role="status">Saving the recording… Keep this page open.</p>}
+        {saving === 'saved' && <p role="status">The recording is saved.</p>}
+        {saving === 'failed' && <p role="alert">We couldn't save the whole recording. The part that arrived will be kept.</p>}
         <Link to={`/cohorts/${cohort.id}`}>Back to {cohort.title}</Link>
       </div>
     )
@@ -176,6 +212,9 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
       </div>
 
       {error && <p className="live__error" role="alert">{error}</p>}
+      {saving === 'failed'
+        ? <p className="live__error" role="alert">Recording has stopped. Your class is still live.</p>
+        : <p className="live__note">{saving === 'recording' ? 'This class is being recorded.' : 'Your class will be recorded.'}</p>}
 
       <div className="live__controls">
         {stream && <TrackToggle key={`audio-${stream.id}`} stream={stream} kind="audio" />}

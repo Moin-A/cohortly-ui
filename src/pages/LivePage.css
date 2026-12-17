@@ -156,6 +156,11 @@
   color: var(--navy);
 }
 
+.live__note {
+  font-size: var(--text-body-sm-size);
+  color: var(--slate);
+}
+
 .live__error {
   font-size: var(--text-body-sm-size);
   color: var(--semantic-error);

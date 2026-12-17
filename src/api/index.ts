@@ -3,6 +3,7 @@
 import { AuthApi } from './modules/AuthApi'
 import { CohortsApi } from './modules/CohortsApi'
 import { HealthApi } from './modules/HealthApi'
+import { LiveApi } from './modules/LiveApi'
 import { RecordingsApi } from './modules/RecordingsApi'
 import { SearchApi } from './modules/SearchApi'
 
@@ -10,6 +11,7 @@ export const api = {
   auth: new AuthApi(),
   cohorts: new CohortsApi(),
   health: new HealthApi(),
+  live: new LiveApi(),
   recordings: new RecordingsApi(),
   search: new SearchApi(),
 }

@@ -23,6 +23,8 @@ export interface User {
   id: number
   email: string
   name: string | null
+  // null for an account that is neither.
+  role: 'teacher' | 'student' | null
 }
 
 export interface TokenResponse {

@@ -9,10 +9,9 @@
 import { createConsumer, type Consumer } from '@rails/actioncable'
 import { BaseApi } from '.'
 
-// Development: the Vite proxy (same origin). Production: Rails directly
-// (wss://www.cohortly.co.in/cable), since Vercel's rewrites don't carry
-// WebSockets. Set VITE_CABLE_URL in Vercel's environment variables.
-const CABLE_URL: string = import.meta.env.VITE_CABLE_URL || '/cable'
+// Development: the Vite proxy (same origin). Production: Rails directly,
+// since Vercel's rewrites don't carry WebSockets. VITE_CABLE_URL overrides it.
+const CABLE_URL: string = import.meta.env.VITE_CABLE_URL || (import.meta.env.PROD ? 'wss://www.cohortly.co.in/cable' : '/cable')
 const BEARER_PROTOCOL = 'bearer'
 
 let consumer: Consumer | null = null
@@ -54,8 +53,12 @@ function onDisconnected(willAttemptReconnect: boolean) {
 export async function subscribe<Event>(
   params: { channel: string } & Record<string, unknown>,
   onEvent: (event: Event) => void,
+  // Each time it connects, the first included. Events sent while
+  // disconnected are gone, so load the current state here.
+  onConnected?: () => void,
 ): Promise<() => void> {
   const subscription = (await cable()).subscriptions.create(params, {
+    connected: () => onConnected?.(),
     received: (event: Event) => onEvent(event),
     disconnected: ({ willAttemptReconnect }: { willAttemptReconnect: boolean }) =>
       onDisconnected(willAttemptReconnect),

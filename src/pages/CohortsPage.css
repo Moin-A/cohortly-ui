@@ -295,6 +295,32 @@
   color: var(--slate);
 }
 
+.cohort-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--teal-tint);
+}
+
+.cohort-live__text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--navy);
+}
+
+.cohort-live__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--semantic-error);
+}
+
 .cohort-tabs {
   display: flex;
   gap: var(--space-lg);

@@ -17,6 +17,7 @@ import { CohortFormModal } from '../components/CohortFormModal'
 import { JoinLink } from '../components/JoinLink'
 import { graphql } from '../gql'
 import type { CohortDetailQuery, CohortsListQuery } from '../gql/graphql'
+import { useCohortChannel } from '../hooks/useCohortChannel'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { priceLabel } from '../money'
 import './CohortsPage.css'
@@ -225,6 +226,9 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
 
+  const refresh = () => refetch({ requestPolicy: 'network-only' })
+  useCohortChannel(/^\d+$/.test(cohortId) ? Number(cohortId) : null, refresh, refresh)
+
   if (fetching && !data) return <div className="cohort-detail cohort-detail--message">Loading…</div>
   if (error) return <div className="cohort-detail cohort-detail--message" role="alert">{error.message}</div>
   const cohort = data?.cohort
@@ -251,12 +255,19 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
         )}
       </header>
 
+      {!cohort.canEdit && cohort.liveSession && (
+        <div className="cohort-live" role="status">
+          <span className="cohort-live__text"><span className="cohort-live__dot" /> Your class is live now</span>
+          <Button variant="primary" size="sm" icon="radio" style={PILL_BUTTON} onClick={() => navigate(`/cohorts/${cohort.id}/live`)}>Join class</Button>
+        </div>
+      )}
+
       {editing && (
         <CohortFormModal
           cohort={cohort}
           onClose={() => setEditing(false)}
           onSaved={() => {
-            refetch({ requestPolicy: 'network-only' })
+            refresh()
             onChanged()
           }}
         />

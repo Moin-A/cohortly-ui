@@ -141,6 +141,10 @@ export abstract class BaseApi {
     return this.request<T>('POST', path, options)
   }
 
+  protected put<T>(path: string, options?: RequestOptions) {
+    return this.request<T>('PUT', path, options)
+  }
+
   protected patch<T>(path: string, options?: RequestOptions) {
     return this.request<T>('PATCH', path, options)
   }

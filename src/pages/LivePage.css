@@ -1,6 +1,7 @@
-/* The teacher's live class (GoLivePage.tsx). Tokens from @cohortly/ui. */
+/* Live classes: the teacher's side (GoLivePage.tsx) and the students' (WatchPage.tsx).
+   Tokens from @cohortly/ui. */
 
-.go-live {
+.live {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -9,7 +10,7 @@
   margin: 0 auto;
 }
 
-.go-live__back {
+.live__back {
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
@@ -20,14 +21,14 @@
   text-decoration: none;
 }
 
-.go-live__title {
+.live__title {
   font-size: var(--text-h4-size);
   font-weight: var(--weight-bold);
   color: var(--navy);
 }
 
 /* No taller than leaves room for the controls. */
-.go-live__stage {
+.live__stage {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
@@ -36,15 +37,18 @@
   background: var(--navy);
 }
 
-/* Mirrored, as people expect to see themselves. Students see it the right way round. */
-.go-live__video {
+.live__video {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* As people expect to see themselves. Students see it the right way round. */
+.live__video--mirrored {
   transform: scaleX(-1);
 }
 
-.go-live__overlay {
+.live__overlay {
   position: absolute;
   inset: 0;
   display: flex;
@@ -53,11 +57,12 @@
   justify-content: center;
   gap: var(--space-md);
   padding: var(--space-lg);
+  background: rgb(0 0 0 / 45%);
   color: #fff;
   text-align: center;
 }
 
-.go-live__badge {
+.live__badge {
   position: absolute;
   top: var(--space-md);
   left: var(--space-md);
@@ -72,34 +77,34 @@
   color: #fff;
 }
 
-.go-live__badge--quiet {
+.live__badge--quiet {
   background: rgb(0 0 0 / 65%);
 }
 
-.go-live__dot {
+.live__dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: currentcolor;
 }
 
-.go-live__clock {
+.live__clock {
   font-variant-numeric: tabular-nums;
 }
 
-.go-live__controls {
+.live__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
 }
 
-.go-live__spacer {
+.live__spacer {
   flex: 1;
 }
 
-.go-live__toggle,
-.go-live__end {
+.live__toggle,
+.live__end {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
@@ -115,34 +120,34 @@
   cursor: pointer;
 }
 
-.go-live__toggle[data-off='true'] {
+.live__toggle[data-off='true'] {
   border-color: var(--navy);
   background: var(--navy);
   color: #fff;
 }
 
-.go-live__end {
+.live__end {
   border-color: var(--semantic-error);
   color: var(--semantic-error);
 }
 
-.go-live__end:hover {
+.live__end:hover {
   background: var(--semantic-error);
   color: #fff;
 }
 
-.go-live__end:disabled {
+.live__end:disabled {
   opacity: 0.6;
   cursor: default;
 }
 
-.go-live__toggle:focus-visible,
-.go-live__end:focus-visible {
+.live__toggle:focus-visible,
+.live__end:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-.go-live__confirm {
+.live__confirm {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -151,12 +156,12 @@
   color: var(--navy);
 }
 
-.go-live__error {
+.live__error {
   font-size: var(--text-body-sm-size);
   color: var(--semantic-error);
 }
 
-.go-live__message {
+.live__message {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -169,7 +174,7 @@
   text-align: center;
 }
 
-.go-live__message-title {
+.live__message-title {
   font-size: var(--text-h4-size);
   font-weight: var(--weight-bold);
   color: var(--navy);

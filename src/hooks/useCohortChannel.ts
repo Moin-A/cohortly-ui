@@ -9,12 +9,13 @@ export type CohortEvent =
   | { type: 'stream_ended'; live_session_id: number }
 
 // Calls onEvent for each event while the component is mounted. Pass null to
-// subscribe to nothing.
-export function useCohortChannel(cohortId: number | null, onEvent: (event: CohortEvent) => void) {
-  // The latest onEvent, without resubscribing every render.
-  const handler = useRef(onEvent)
+// subscribe to nothing. onConnected runs each time updates (re)start: reload
+// there, as events sent before that were missed.
+export function useCohortChannel(cohortId: number | null, onEvent: (event: CohortEvent) => void, onConnected?: () => void) {
+  // The latest callbacks, without resubscribing every render.
+  const handlers = useRef({ onEvent, onConnected })
   useEffect(() => {
-    handler.current = onEvent
+    handlers.current = { onEvent, onConnected }
   })
 
   useEffect(() => {
@@ -22,7 +23,8 @@ export function useCohortChannel(cohortId: number | null, onEvent: (event: Cohor
     let unsubscribe: (() => void) | null = null
     let cancelled = false
 
-    subscribe<CohortEvent>({ channel: 'CohortChannel', cohort_id: cohortId }, (event) => handler.current(event))
+    subscribe<CohortEvent>({ channel: 'CohortChannel', cohort_id: cohortId }, (event) => handlers.current.onEvent(event),
+      () => handlers.current.onConnected?.())
       .then((stop) => {
         if (cancelled) stop()
         else unsubscribe = stop

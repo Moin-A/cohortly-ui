@@ -10,7 +10,7 @@ import { PILL_BUTTON } from '../components/buttonStyle'
 import { graphql } from '../gql'
 import { publishStream } from '../live/publishStream'
 import { useCamera } from '../live/useCamera'
-import './GoLivePage.css'
+import './LivePage.css'
 
 const GoLiveQueryDoc = graphql(`
   query GoLive($id: ID!) {
@@ -44,7 +44,7 @@ function Elapsed({ since }: { since: string }) {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [])
-  return <span className="go-live__clock">{clock(Math.max(0, Math.floor((now - Date.parse(since)) / 1000)))}</span>
+  return <span className="live__clock">{clock(Math.max(0, Math.floor((now - Date.parse(since)) / 1000)))}</span>
 }
 
 // Turns one kind of track off and on: students get silence, or a black picture.
@@ -59,7 +59,7 @@ function TrackToggle({ stream, kind }: { stream: MediaStream; kind: 'audio' | 'v
   }
 
   return (
-    <button type="button" className="go-live__toggle" data-off={!on} onClick={toggle}>
+    <button type="button" className="live__toggle" data-off={!on} onClick={toggle}>
       <Icon name={icon} size={20} />
       {label}
     </button>
@@ -149,9 +149,9 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
 
   if (phase === 'ended') {
     return (
-      <div className="go-live__message">
+      <div className="live__message">
         <Icon name="circle-check" size={32} color="var(--teal-deep)" />
-        <h2 className="go-live__message-title">Class ended</h2>
+        <h2 className="live__message-title">Class ended</h2>
         <Link to={`/cohorts/${cohort.id}`}>Back to {cohort.title}</Link>
       </div>
     )
@@ -160,27 +160,27 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
   const rejoining = cohort.liveSession?.status === 'live'
   return (
     <>
-      <div className="go-live__stage">
-        <video ref={video} className="go-live__video" autoPlay playsInline muted aria-label="Your camera" />
+      <div className="live__stage">
+        <video ref={video} className="live__video live__video--mirrored" autoPlay playsInline muted aria-label="Your camera" />
         {!stream && (
-          <div className="go-live__overlay" role={cameraError ? 'alert' : 'status'}>
+          <div className="live__overlay" role={cameraError ? 'alert' : 'status'}>
             <p>{cameraError ?? 'Starting your camera… Allow it if your browser asks.'}</p>
             {cameraError && <Button variant="onDark" size="sm" type="button" style={PILL_BUTTON} onClick={retry}>Try again</Button>}
           </div>
         )}
         {phase === 'live' && (
-          <span className="go-live__badge"><span className="go-live__dot" /> Live {startedAt && <Elapsed since={startedAt} />}</span>
+          <span className="live__badge"><span className="live__dot" /> Live {startedAt && <Elapsed since={startedAt} />}</span>
         )}
-        {phase === 'connecting' && <span className="go-live__badge go-live__badge--quiet" role="status">Connecting…</span>}
-        {phase === 'lost' && <span className="go-live__badge go-live__badge--quiet" role="alert">Connection lost</span>}
+        {phase === 'connecting' && <span className="live__badge live__badge--quiet" role="status">Connecting…</span>}
+        {phase === 'lost' && <span className="live__badge live__badge--quiet" role="alert">Connection lost</span>}
       </div>
 
-      {error && <p className="go-live__error" role="alert">{error}</p>}
+      {error && <p className="live__error" role="alert">{error}</p>}
 
-      <div className="go-live__controls">
+      <div className="live__controls">
         {stream && <TrackToggle key={`audio-${stream.id}`} stream={stream} kind="audio" />}
         {stream && <TrackToggle key={`video-${stream.id}`} stream={stream} kind="video" />}
-        <span className="go-live__spacer" />
+        <span className="live__spacer" />
 
         {phase === 'preview' && (
           <Button variant="primary" type="button" icon="radio" style={PILL_BUTTON} disabled={!stream} onClick={goLive}>
@@ -191,13 +191,13 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
           <Button variant="primary" type="button" icon="refresh-cw" style={PILL_BUTTON} onClick={goLive}>Reconnect</Button>
         )}
         {(onAir || rejoining) && sessionId && (confirming ? (
-          <span className="go-live__confirm">
+          <span className="live__confirm">
             End the class for everyone?
-            <button type="button" className="go-live__end" onClick={end} disabled={ending}>{ending ? 'Ending…' : 'Yes, end it'}</button>
+            <button type="button" className="live__end" onClick={end} disabled={ending}>{ending ? 'Ending…' : 'Yes, end it'}</button>
             <Button variant="ghost" size="sm" type="button" onClick={() => setConfirming(false)}>Cancel</Button>
           </span>
         ) : (
-          <button type="button" className="go-live__end" onClick={() => setConfirming(true)}>End class</button>
+          <button type="button" className="live__end" onClick={() => setConfirming(true)}>End class</button>
         ))}
       </div>
     </>
@@ -219,17 +219,17 @@ export function GoLivePage() {
   if (cohort?.canEdit) {
     body = <Studio cohort={cohort} onChanged={() => refetch({ requestPolicy: 'network-only' })} />
   } else if (error) {
-    body = <p className="go-live__message" role="alert">{error.message}</p>
+    body = <p className="live__message" role="alert">{error.message}</p>
   } else if (data) {
-    body = <p className="go-live__message">Only this cohort's teacher can go live.</p>
+    body = <p className="live__message">Only this cohort's teacher can go live.</p>
   } else {
-    body = <p className="go-live__message">Loading…</p>
+    body = <p className="live__message">Loading…</p>
   }
 
   return (
-    <div className="go-live">
-      <Link to={`/cohorts/${cohortId}`} className="go-live__back"><Icon name="arrow-left" size={16} /> Back to cohort</Link>
-      {cohort && <h1 className="go-live__title">{cohort.title}</h1>}
+    <div className="live">
+      <Link to={`/cohorts/${cohortId}`} className="live__back"><Icon name="arrow-left" size={16} /> Back to cohort</Link>
+      {cohort && <h1 className="live__title">{cohort.title}</h1>}
       {body}
     </div>
   )

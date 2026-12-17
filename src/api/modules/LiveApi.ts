@@ -31,6 +31,16 @@ export class LiveApi extends BaseApi {
     return this.post<LiveSession & { sdp: string }>(`/api/live_sessions/${id}/publish`, { body: { sdp, tracks } })
   }
 
+  // A student asks for the class's video; sdp is Cloudflare's offer.
+  watch(id: string | number) {
+    return this.post<{ sdp: string }>(`/api/live_sessions/${id}/watch`)
+  }
+
+  // ...and sends the browser's answer to it.
+  acceptWatch(id: string | number, sdp: string) {
+    return this.put<null>(`/api/live_sessions/${id}/watch`, { body: { sdp } })
+  }
+
   end(id: string | number) {
     return this.post<LiveSession>(`/api/live_sessions/${id}/end`)
   }

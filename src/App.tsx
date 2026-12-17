@@ -13,6 +13,35 @@ import './App.css'
 // Where signing in lands.
 const HOME_PATH = '/'
 
+// Where Rails sends a student who has just joined a cohort, with a one-time
+// code: /welcome#token=...&cohort=12.
+const WELCOME_PATH = '/welcome'
+
+interface Start {
+  user: User | null
+  // Where /welcome leads.
+  path?: string
+}
+
+async function signInOnLoad(): Promise<Start> {
+  if (window.location.pathname !== WELCOME_PATH) return { user: await api.auth.restore() }
+
+  const params = new URLSearchParams(window.location.hash.slice(1))
+  const cohort = params.get('cohort') ?? ''
+  const path = /^\d+$/.test(cohort) ? `/cohorts/${cohort}` : HOME_PATH
+  try {
+    return { user: await api.auth.exchange(params.get('token') ?? ''), path }
+  } catch {
+    // Used or expired (e.g. the back button): they may be signed in already.
+    const user = await api.auth.restore()
+    return { user, path: user ? path : '/login' }
+  }
+}
+
+// Once per page load: the code works once, and React's strict mode runs
+// effects twice in development.
+let starting: Promise<Start> | undefined
+
 // The signed-in pages, inside the app frame (sidebar and top bar).
 function SignedIn({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   return (
@@ -44,10 +73,15 @@ function AuthRoute({ mode, invite = false, onSignedIn }: { mode: AuthMode; invit
 function AppRoutes() {
   // undefined: still checking the refresh cookie; null: signed out.
   const [user, setUser] = useState<User | null | undefined>(undefined)
+  const [welcomeTo, setWelcomeTo] = useState(HOME_PATH)
   const graphqlClient = useMemo(() => (user ? createGraphqlClient() : null), [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    api.auth.restore().then(setUser)
+    starting ??= signInOnLoad()
+    starting.then(({ user, path }) => {
+      if (path) setWelcomeTo(path)
+      setUser(user)
+    })
     return BaseApi.onSignedOut(() => setUser(null))
   }, [])
 
@@ -61,6 +95,7 @@ function AppRoutes() {
   const signedIn = <Navigate to={HOME_PATH} replace />
   return (
     <Routes>
+      <Route path={WELCOME_PATH} element={<Navigate to={welcomeTo} replace />} />
       <Route path="/login" element={user ? signedIn : <AuthRoute mode="Log in" onSignedIn={setUser} />} />
       <Route path="/signup" element={user ? signedIn : <AuthRoute mode="Sign up" onSignedIn={setUser} />} />
       {/* TODO: load the cohort by its code once cohorts exist, and join it after signing up. */}

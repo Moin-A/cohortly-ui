@@ -24,6 +24,11 @@ export class AuthApi extends BaseApi {
     return this.start(await this.post<TokenResponse>('/api/session', { body: { email, password }, auth: false }))
   }
 
+  // With the one-time code from a Rails page (joining a cohort).
+  async exchange(token: string): Promise<User> {
+    return this.start(await this.post<TokenResponse>('/api/session/exchange', { body: { token }, auth: false }))
+  }
+
   async signUp({ name, role, email, password, passwordConfirmation }: SignUpParams): Promise<User> {
     const body = { name, role, email, password, password_confirmation: passwordConfirmation }
     return this.start(await this.post<TokenResponse>('/api/users', { body, auth: false }))

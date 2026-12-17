@@ -89,6 +89,7 @@ function Player({ liveSessionId, round, onTrouble }: { liveSessionId: string; ro
         )}
         {state === 'live' && !paused && <span className="live__badge"><span className="live__dot" /> Live</span>}
       </div>
+      <p className="live__note">This class is being recorded. Your camera and microphone are not used.</p>
       <div className="live__controls">
         <button type="button" className="live__toggle" data-off={muted} onClick={() => setMuted(!muted)}>
           <Icon name={muted ? 'volume-x' : 'volume-2'} size={20} />

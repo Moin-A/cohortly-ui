@@ -538,6 +538,10 @@
   color: var(--semantic-error);
 }
 
+.cohort-content__remove--edit:hover {
+  color: var(--teal-deep);
+}
+
 .cohort-content__remove:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
@@ -558,6 +562,10 @@
   padding: var(--space-xs) var(--space-sm);
 }
 
+.cohort-content__edit {
+  padding: var(--space-xxs) 0;
+}
+
 .cohort-content__add .cohort-input {
   flex: 1 1 180px;
   width: auto;
@@ -566,6 +574,10 @@
 .cohort-content__add .cohort-content__kind {
   flex: 0 0 140px;
   cursor: pointer;
+}
+
+.cohort-content__add .cohort-content__kind:disabled {
+  cursor: not-allowed;
 }
 
 .cohort-content__error {

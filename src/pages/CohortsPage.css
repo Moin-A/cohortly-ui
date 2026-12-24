@@ -515,25 +515,25 @@
 /* With the AI Tutor open (CohortChat.css), the cohort moves over and takes the
    list's place, as in the design. Narrower windows have the chat on top. */
 @media (min-width: 1200px) {
-  .cohorts-page:has(.cohort-chat) {
+  .cohorts-page:has([data-chat-open='true']) {
     margin-right: 400px;
   }
 
-  .cohorts-page:has(.cohort-chat) .cohorts-page__split {
+  .cohorts-page:has([data-chat-open='true']) .cohorts-page__split {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .cohorts-page[data-selected='true']:has(.cohort-chat) .cohorts-list {
+  .cohorts-page[data-selected='true']:has([data-chat-open='true']) .cohorts-list {
     display: none;
   }
 }
 
 @media (min-width: 1200px) and (max-width: 1599px) {
-  .cohorts-page:has(.cohort-chat) .cohort-detail__body {
+  .cohorts-page:has([data-chat-open='true']) .cohort-detail__body {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .cohorts-page:has(.cohort-chat) .cohort-detail__rail {
+  .cohorts-page:has([data-chat-open='true']) .cohort-detail__rail {
     padding-left: 0;
     border-left: 0;
   }

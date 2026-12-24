@@ -9,6 +9,7 @@
 // teacher actions wait for their data.
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { motion } from 'motion/react'
 import { useQuery } from 'urql'
 import { Button, Icon } from '@cohortly/ui'
 import type { User } from '../api'
@@ -233,6 +234,7 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
   const [{ data, fetching, error }, refetch] = useQuery({ query: CohortDetailQueryDoc, variables: { id: cohortId }, requestPolicy: 'cache-and-network' })
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
 
   const refresh = () => refetch({ requestPolicy: 'network-only' })
   useCohortChannel(/^\d+$/.test(cohortId) ? Number(cohortId) : null, refresh, refresh)
@@ -244,7 +246,10 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
 
   const sessions = upcomingSessions(cohort)
   return (
-    <article className="cohort-detail">
+    // Glides over when the AI Tutor opens or closes. Only its position: a
+    // changing size would stretch the text.
+    <motion.article className="cohort-detail" data-chat-open={chatOpen} layout="position" layoutDependency={chatOpen}
+      transition={{ duration: 0.3, ease: 'easeOut' }}>
       <Link to="/cohorts" className="cohort-detail__back"><Icon name="arrow-left" size={16} /> All cohorts</Link>
       <header className="cohort-detail__header">
         <Thumbnail url={cohort.imageUrl} size="lg" />
@@ -254,7 +259,7 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
           {cohort.description && <p className="cohort-detail__description">{cohort.description}</p>}
         </div>
         <div className="cohort-detail__actions">
-          <CohortChat recordingId={firstRecordingId(cohort)} />
+          <CohortChat recordingId={firstRecordingId(cohort)} open={chatOpen} onOpenChange={setChatOpen} />
           {cohort.canEdit && (
             <>
               <Button variant="primary" size="sm" icon="radio" style={PILL_BUTTON} onClick={() => navigate(`/cohorts/${cohort.id}/live`)}>
@@ -352,7 +357,7 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
           </section>
         </aside>
       </div>
-    </article>
+    </motion.article>
   )
 }
 

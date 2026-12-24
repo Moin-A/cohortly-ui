@@ -20,19 +20,11 @@
     border: 1px solid var(--hairline-soft);
     border-radius: 28px;
     box-shadow: var(--shadow-overlay);
-    animation: cohort-chat-in var(--motion-base) var(--motion-ease);
   }
 
   /* The bell and avatar would show around its corner. */
-  .app-shell:has(.cohort-chat) .app-topbar__end {
+  .app-shell:has([data-chat-open='true']) .app-topbar__end {
     visibility: hidden;
-  }
-}
-
-@keyframes cohort-chat-in {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
   }
 }
 
@@ -347,7 +339,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cohort-chat,
   .cohort-chat__dots span {
     animation: none;
   }

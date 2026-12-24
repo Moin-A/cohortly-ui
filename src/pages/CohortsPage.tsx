@@ -8,14 +8,14 @@
 // count. The design's Enrollments and Quiz tabs, tags, recent activity and
 // teacher actions wait for their data.
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { motion } from 'motion/react'
 import { useQuery } from 'urql'
 import { Button, Icon } from '@cohortly/ui'
 import type { User } from '../api'
 import { PILL_BUTTON } from '../components/buttonStyle'
 import { CohortChat } from '../components/CohortChat'
-import { CohortFormModal } from '../components/CohortFormModal'
+import { CohortFormModal, CONTENT_STEP } from '../components/CohortFormModal'
 import { JoinLink } from '../components/JoinLink'
 import { graphql } from '../gql'
 import type { CohortDetailQuery, CohortsListQuery } from '../gql/graphql'
@@ -178,7 +178,7 @@ function activityMeta({ item }: Activity): string {
   }
 }
 
-function Chapters({ chapters }: { chapters: DetailCohort['chapters'] }) {
+function Chapters({ cohort: { id: cohortId, chapters, canEdit } }: { cohort: DetailCohort }) {
   if (chapters.length === 0) {
     return <p className="cohort-panel__empty">No chapters yet. Chapters and their activities will show here.</p>
   }
@@ -200,6 +200,12 @@ function Chapters({ chapters }: { chapters: DetailCohort['chapters'] }) {
                   <Icon name={ACTIVITY_ICON[activity.item.__typename ?? ''] ?? 'circle'} size={16} color="var(--teal-deep)" />
                   <span className="cohort-activity__title">{activity.title}</span>
                   <span className="cohort-activity__meta">{activityMeta(activity)}</span>
+                  {activity.item.__typename === 'Assignment' && (
+                    <Link className="cohort-activity__open" to={`/cohorts/${cohortId}/assignments/${activity.id}`}
+                      aria-label={`${canEdit ? 'Edit' : 'Open'} assignment ${activity.title}`}>
+                      <Icon name={canEdit ? 'pencil' : 'file-text'} size={14} /> {canEdit ? 'Edit' : 'Open'}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -233,6 +239,9 @@ function firstRecordingId(cohort: DetailCohort) {
 function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: () => void }) {
   const [{ data, fetching, error }, refetch] = useQuery({ query: CohortDetailQueryDoc, variables: { id: cohortId }, requestPolicy: 'cache-and-network' })
   const navigate = useNavigate()
+  const location = useLocation()
+  // Back from an assignment opened in the form: open it again, where it was.
+  const reopened = location.state?.editing === true
   const [editing, setEditing] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
 
@@ -278,10 +287,14 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
         </div>
       )}
 
-      {editing && (
+      {cohort.canEdit && (editing || reopened) && (
         <CohortFormModal
           cohort={cohort}
-          onClose={() => setEditing(false)}
+          initialStep={reopened ? CONTENT_STEP : 0}
+          onClose={() => {
+            setEditing(false)
+            if (reopened) navigate(location.pathname, { replace: true, state: null })
+          }}
           onSaved={() => {
             refresh()
             onChanged()
@@ -297,7 +310,7 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
         <div className="cohort-detail__main">
           <section className="cohort-panel">
             <h3 className="cohort-panel__title">Chapters</h3>
-            <Chapters chapters={cohort.chapters} />
+            <Chapters cohort={cohort} />
           </section>
 
           <section className="cohort-panel">
@@ -368,7 +381,7 @@ export function CohortsPage({ user }: { user: User }) {
   const split = useMediaQuery(SPLIT)
   const [sort, setSort] = useState<SortKey>('updated')
   const [creating, setCreating] = useState(false)
-  const [{ data, fetching, error }, refetch] = useQuery({ query: CohortsListQueryDoc })
+  const [{ data, fetching, error }, refetch] = useQuery({ query: CohortsListQueryDoc, requestPolicy: 'cache-and-network' })
 
   const cohorts = useMemo(() => [...(data?.cohorts ?? [])].sort(SORTS[sort].compare), [data, sort])
 

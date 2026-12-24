@@ -282,7 +282,8 @@
   color: var(--navy);
 }
 
-.cohort-review__edit {
+.cohort-review__edit,
+.cohort-content__open {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xxs);
@@ -296,7 +297,8 @@
   cursor: pointer;
 }
 
-.cohort-review__edit:hover {
+.cohort-review__edit:hover,
+.cohort-content__open:hover {
   text-decoration: underline;
 }
 
@@ -498,7 +500,8 @@
 }
 
 .cohort-content__activities {
-  padding: var(--space-xxs) var(--space-sm) 0;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-sm) var(--space-xxs);
 }
 
 .cohort-content__activity {
@@ -559,11 +562,7 @@
 }
 
 .cohort-content__add--activity {
-  padding: var(--space-xs) var(--space-sm);
-}
-
-.cohort-content__edit {
-  padding: var(--space-xxs) 0;
+  padding: var(--space-sm);
 }
 
 .cohort-content__add .cohort-input {

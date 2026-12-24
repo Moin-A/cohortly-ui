@@ -26,6 +26,7 @@ import { CohortReviewStep } from './CohortReviewStep'
 import './CohortFormModal.css'
 
 const STEPS = ['Basic Details', 'Chapters & Activities', 'Pricing & Seats', 'Settings', 'Review & Create']
+export const CONTENT_STEP = 1
 const REVIEW = STEPS.length - 1
 const DESCRIPTION_LIMIT = 500
 
@@ -107,13 +108,14 @@ function Steps({ current }: { current: number }) {
   )
 }
 
-export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
+export function CohortFormModal({ cohort: editing, initialStep = 0, onClose, onSaved }: {
   cohort?: EditableCohort
+  initialStep?: number
   onClose: () => void
   onSaved?: (cohort: SavedCohort) => void
 }) {
   const id = useId()
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(initialStep)
   // Whether this step was opened from the review, to go back there after it.
   const [fromReview, setFromReview] = useState(false)
   const [title, setTitle] = useState(editing?.title ?? '')

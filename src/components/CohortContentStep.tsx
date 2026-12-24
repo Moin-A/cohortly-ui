@@ -1,6 +1,7 @@
 // Step 2 of the cohort form, Chapters & Activities: the cohort's chapters in
 // order, each with its activities, and small forms to add, rename or remove
-// them. An activity's type is fixed once it's added.
+// them. An activity's type is fixed once it's added. An assignment is renamed
+// where it's written, in its document (AssignmentPage).
 // Chapters collapse; one is open at a time (the first to start with, then
 // the one just added or clicked).
 // Every change is saved straight away (GraphQL createChapter, createActivity,
@@ -8,6 +9,7 @@
 // something changed. Next and Back also save any name still typed in, so it
 // isn't lost.
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { Button, Icon } from '@cohortly/ui'
 import { useMutation, useQuery } from 'urql'
 import { graphql } from '../gql'
@@ -160,7 +162,7 @@ function ActivityForm({ draft: { title, kind, error }, saving, onDraft, onSubmit
 }
 
 // One chapter: a header that opens and closes it, and its activities.
-function Chapter({ chapter, number, open, onToggle, onRemove, addForm, renderEdit, onEdit }: {
+function Chapter({ chapter, number, open, onToggle, onRemove, addForm, renderEdit, onEdit, onOpenDocument }: {
   chapter: ChapterContent
   number: number
   open: boolean
@@ -170,6 +172,7 @@ function Chapter({ chapter, number, open, onToggle, onRemove, addForm, renderEdi
   // The form for an activity being edited; nothing for the others.
   renderEdit: (activity: ActivityContent) => ReactNode
   onEdit: (activity: ActivityContent) => void
+  onOpenDocument: (activityId: string) => void
 }) {
   const { toggleProps, panelProps } = useCollapse(open)
   const count = chapter.activities.length
@@ -203,10 +206,17 @@ function Chapter({ chapter, number, open, onToggle, onRemove, addForm, renderEdi
                     <Icon name={kind?.icon ?? 'circle'} size={16} color="var(--teal-deep)" />
                     <span className="cohort-content__activity-title">{activity.title}</span>
                     <span className="cohort-content__activity-kind">{kind?.label}</span>
-                    <button type="button" className="cohort-content__remove cohort-content__remove--edit"
-                      aria-label={`Edit activity ${activity.title}`} onClick={() => onEdit(activity)}>
-                      <Icon name="pencil" size={14} />
-                    </button>
+                    {kind?.value === 'ASSIGNMENT' ? (
+                      <button type="button" className="cohort-content__open" aria-label={`Edit assignment ${activity.title}`}
+                        onClick={() => onOpenDocument(activity.id)}>
+                        <Icon name="pencil" size={14} /> Edit
+                      </button>
+                    ) : (
+                      <button type="button" className="cohort-content__remove cohort-content__remove--edit"
+                        aria-label={`Edit activity ${activity.title}`} onClick={() => onEdit(activity)}>
+                        <Icon name="pencil" size={14} />
+                      </button>
+                    )}
                     <button type="button" className="cohort-content__remove" aria-label={`Remove activity ${activity.title}`}
                       onClick={() => onRemove('activity', activity.id)}>
                       <Icon name="x" size={16} />
@@ -236,6 +246,7 @@ export function CohortContentStep({ cohortId, header, submitLabel, onBack, onNex
   onTyped: (name: string | undefined) => void
 }) {
   const id = useId()
+  const navigate = useNavigate()
   const [{ data, error }, refetch] = useQuery({ query: CohortContentQuery, variables: { id: cohortId }, requestPolicy: 'cache-and-network' })
   const [drafts, setDrafts] = useState<Record<string, Draft>>({}) // new activities, by chapter id
   const [edits, setEdits] = useState<Record<string, Edit>>({}) // by activity id
@@ -347,6 +358,11 @@ export function CohortContentStep({ cohortId, header, submitLabel, onBack, onNex
     if (await save(saveEverythingTyped)) go()
   }
 
+  // Its Back button opens this step again (CohortsPage).
+  function openDocument(activityId: string) {
+    leave(() => navigate(`/cohorts/${cohortId}/assignments/${activityId}`, { state: { editing: true } }))
+  }
+
   async function remove(kind: 'chapter' | 'activity', itemId: string, confirmText?: string) {
     if (confirmText && !window.confirm(confirmText)) return
     const result = kind === 'chapter' ? await deleteChapter({ id: itemId }) : await deleteActivity({ id: itemId })
@@ -382,7 +398,7 @@ export function CohortContentStep({ cohortId, header, submitLabel, onBack, onNex
               {chapters.map((chapter, index) => (
                 <Chapter key={chapter.id} chapter={chapter} number={index + 1} open={chapter.id === openId}
                   onToggle={() => setPickedId(chapter.id === openId ? null : chapter.id)} onRemove={remove}
-                  onEdit={(activity) => openEdit(chapter.id, activity)}
+                  onEdit={(activity) => openEdit(chapter.id, activity)} onOpenDocument={openDocument}
                   renderEdit={({ id: activityId }) => edits[activityId] && (
                     <ActivityForm draft={edits[activityId]} saving={saving} onDraft={(change) => changeEdit(activityId, change)}
                       onSubmit={() => save(() => saveEdit(activityId))} onCancel={() => closeEdit(activityId)} />

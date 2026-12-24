@@ -1,0 +1,164 @@
+/* Ask about a cohort's classes (CohortChat.tsx). Tokens from @cohortly/ui. */
+
+.cohort-chat {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+}
+
+/* Beside the page once there's room; over it on phones. */
+@media (min-width: 768px) {
+  .cohort-chat {
+    left: auto;
+    width: 400px;
+    border-left: 1px solid var(--hairline);
+    box-shadow: var(--shadow-overlay);
+  }
+}
+
+.cohort-chat__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cohort-chat__title {
+  font-size: var(--text-body-size);
+  font-weight: var(--weight-bold);
+  color: var(--navy);
+}
+
+.cohort-chat__close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.cohort-chat__close:hover {
+  background: var(--surface-page);
+}
+
+.cohort-chat__messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-height: 0;
+  padding: var(--space-md);
+  overflow-y: auto;
+  font-size: var(--text-body-sm-size);
+  line-height: var(--text-body-sm-lh);
+}
+
+.cohort-chat__empty {
+  margin: auto;
+  color: var(--slate);
+  text-align: center;
+}
+
+.cohort-chat__exchange {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Keep the line breaks people and the model write; wrap long words. */
+.cohort-chat__question,
+.cohort-chat__answer {
+  max-width: 88%;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-lg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cohort-chat__question {
+  align-self: flex-end;
+  background: var(--navy);
+  color: var(--on-primary);
+}
+
+.cohort-chat__answer {
+  align-self: flex-start;
+  background: var(--surface);
+  color: var(--charcoal);
+}
+
+.cohort-chat__answer--waiting {
+  color: var(--slate);
+}
+
+.cohort-chat__answer--error {
+  background: var(--card-tint-rose);
+}
+
+.cohort-chat__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--weight-medium);
+  color: var(--navy);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cohort-chat__form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  border-top: 1px solid var(--hairline);
+}
+
+/* 16px: iPhones zoom the page in on smaller inputs. */
+.cohort-chat__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-input);
+  background: var(--surface-card);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
+  resize: none;
+}
+
+.cohort-chat__input:focus {
+  outline: none;
+  border-color: var(--teal-deep);
+  box-shadow: 0 0 0 3px var(--teal-tint);
+}
+
+.cohort-chat__send {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--navy);
+  color: var(--on-primary);
+  cursor: pointer;
+}
+
+.cohort-chat__send:disabled {
+  background: var(--action-disabled-bg);
+  color: var(--stone);
+  cursor: default;
+}

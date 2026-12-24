@@ -4,10 +4,9 @@ export interface SearchResult {
   answer: string
 }
 
-// Question answering over one video's transcript (embeddings service, routed
-// by Traefik straight to FastAPI).
+// Questions about one class recording (Api::TranscriptSearchesController).
 export class SearchApi extends BaseApi {
-  ask(mediaFileId: number, query: string) {
-    return this.post<SearchResult>(`/media_files/${mediaFileId}/search`, { body: { query } })
+  ask(recordingId: string, query: string) {
+    return this.post<SearchResult>(`/api/media_files/${recordingId}/transcript_search`, { body: { query } })
   }
 }

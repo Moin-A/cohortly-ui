@@ -13,6 +13,7 @@ import { useQuery } from 'urql'
 import { Button, Icon } from '@cohortly/ui'
 import type { User } from '../api'
 import { PILL_BUTTON } from '../components/buttonStyle'
+import { CohortChat } from '../components/CohortChat'
 import { CohortFormModal } from '../components/CohortFormModal'
 import { JoinLink } from '../components/JoinLink'
 import { graphql } from '../gql'
@@ -53,6 +54,7 @@ const CohortDetailQueryDoc = graphql(`
       joinUrl
       canEdit
       liveSession { id status }
+      liveSessions { id recordings { id } }
       chapters {
         id
         title
@@ -221,6 +223,12 @@ function upcomingSessions(cohort: DetailCohort) {
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
 }
 
+// What the chat asks about for now: the cohort's first recording. Choosing one
+// comes later.
+function firstRecordingId(cohort: DetailCohort) {
+  return cohort.liveSessions.flatMap((session) => session.recordings)[0]?.id
+}
+
 function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: () => void }) {
   const [{ data, fetching, error }, refetch] = useQuery({ query: CohortDetailQueryDoc, variables: { id: cohortId }, requestPolicy: 'cache-and-network' })
   const navigate = useNavigate()
@@ -245,14 +253,17 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
           <h2 className="cohort-detail__title">{cohort.title}</h2>
           {cohort.description && <p className="cohort-detail__description">{cohort.description}</p>}
         </div>
-        {cohort.canEdit && (
-          <div className="cohort-detail__actions">
-            <Button variant="primary" size="sm" icon="radio" style={PILL_BUTTON} onClick={() => navigate(`/cohorts/${cohort.id}/live`)}>
-              {cohort.liveSession?.status === 'live' ? 'Rejoin class' : 'Go live'}
-            </Button>
-            <Button variant="secondary" size="sm" icon="pencil" style={PILL_BUTTON} onClick={() => setEditing(true)}>Edit</Button>
-          </div>
-        )}
+        <div className="cohort-detail__actions">
+          <CohortChat recordingId={firstRecordingId(cohort)} />
+          {cohort.canEdit && (
+            <>
+              <Button variant="primary" size="sm" icon="radio" style={PILL_BUTTON} onClick={() => navigate(`/cohorts/${cohort.id}/live`)}>
+                {cohort.liveSession?.status === 'live' ? 'Rejoin class' : 'Go live'}
+              </Button>
+              <Button variant="secondary" size="sm" icon="pencil" style={PILL_BUTTON} onClick={() => setEditing(true)}>Edit</Button>
+            </>
+          )}
+        </div>
       </header>
 
       {!cohort.canEdit && cohort.liveSession && (

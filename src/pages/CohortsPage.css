@@ -252,15 +252,17 @@
   text-decoration: none;
 }
 
+/* The buttons drop under the title when it would get too narrow. */
 .cohort-detail__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-md);
 }
 
 .cohort-detail__heading {
   display: flex;
-  flex: 1;
+  flex: 1 1 min(240px, 55%);
   flex-direction: column;
   gap: var(--space-xxs);
   min-width: 0;
@@ -268,20 +270,8 @@
 
 .cohort-detail__actions {
   display: flex;
-  flex: 0 0 auto;
   flex-wrap: wrap;
   gap: var(--space-xs);
-}
-
-/* Phones: under the title, which needs the width. */
-@media (max-width: 767px) {
-  .cohort-detail__header {
-    flex-wrap: wrap;
-  }
-
-  .cohort-detail__actions {
-    flex-basis: 100%;
-  }
 }
 
 .cohort-detail__title {
@@ -519,5 +509,32 @@
   .cohort-detail__rail {
     padding-left: var(--space-md);
     border-left: 1px solid var(--hairline-soft);
+  }
+}
+
+/* With the AI Tutor open (CohortChat.css), the cohort moves over and takes the
+   list's place, as in the design. Narrower windows have the chat on top. */
+@media (min-width: 1200px) {
+  .cohorts-page:has(.cohort-chat) {
+    margin-right: 400px;
+  }
+
+  .cohorts-page:has(.cohort-chat) .cohorts-page__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cohorts-page[data-selected='true']:has(.cohort-chat) .cohorts-list {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .cohorts-page:has(.cohort-chat) .cohort-detail__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cohorts-page:has(.cohort-chat) .cohort-detail__rail {
+    padding-left: 0;
+    border-left: 0;
   }
 }

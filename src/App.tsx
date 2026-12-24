@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate, useSearchParams } from 'react-router'
 import { Provider } from 'urql'
 import { api, BaseApi, type User } from './api'
@@ -11,6 +11,9 @@ import { GoLivePage } from './pages/GoLivePage'
 import { WatchPage } from './pages/WatchPage'
 import { LandingPage } from './pages/LandingPage'
 import './App.css'
+
+// Loaded when it's opened: the rich text editor is large.
+const AssignmentPage = lazy(() => import('./pages/AssignmentPage').then((page) => ({ default: page.AssignmentPage })))
 
 // Where signing in lands.
 const HOME_PATH = '/'
@@ -106,6 +109,7 @@ function AppRoutes() {
         <Route element={<Provider value={graphqlClient}><SignedIn user={user} onSignOut={signOut} /></Provider>}>
           <Route path={HOME_PATH} element={<DashboardPage user={user} />} />
           <Route path="/cohorts/:cohortId?" element={<CohortsPage user={user} />} />
+          <Route path="/cohorts/:cohortId/assignments/:activityId" element={<Suspense fallback={null}><AssignmentPage /></Suspense>} />
           <Route path="/cohorts/:cohortId/live" element={user.role === 'teacher' ? <GoLivePage /> : <WatchPage />} />
         </Route>
       ) : (

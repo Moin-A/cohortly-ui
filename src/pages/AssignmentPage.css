@@ -1,0 +1,211 @@
+/* An assignment's document (AssignmentPage.tsx). Tokens from @cohortly/ui. */
+.assignment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.assignment__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.assignment__back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-xxs);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--text-body-sm-size);
+  font-weight: var(--weight-semibold);
+  color: var(--teal-deep);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.assignment__back:hover {
+  color: var(--teal-dark);
+}
+
+.assignment__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  margin: 0;
+  font-size: var(--text-caption-size);
+  color: var(--slate);
+}
+
+.assignment__error {
+  color: var(--semantic-error);
+}
+
+.assignment__error button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  color: var(--teal-deep);
+  cursor: pointer;
+}
+
+.assignment__sheet {
+  padding: var(--space-lg);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+}
+
+.assignment__title {
+  margin: 0 0 var(--space-sm);
+  font-family: inherit;
+  font-size: var(--text-h3-size);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.assignment__title--input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+}
+
+/* Stays under the top bar while a long document scrolls. */
+.assignment__toolbar {
+  position: sticky;
+  top: 64px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xxs);
+  margin-bottom: var(--space-md);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--hairline-soft);
+  background: var(--surface-card);
+}
+
+.assignment__tool {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.assignment__tool:hover {
+  background: var(--surface-sunken);
+}
+
+.assignment__tool[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--teal-deep) 14%, transparent);
+  color: var(--teal-deep);
+}
+
+.assignment__tool:focus-visible,
+.assignment__back:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.assignment__empty {
+  margin: 0;
+  color: var(--slate);
+}
+
+/* What's written */
+.assignment__document {
+  outline: none;
+  font-size: var(--text-h5-size);
+  line-height: 1.6;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.assignment__document[contenteditable='true'] {
+  min-height: 50vh;
+}
+
+.assignment__document > * {
+  margin: 0 0 var(--space-sm);
+}
+
+.assignment__document :is(h2, h3) {
+  margin-top: var(--space-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+}
+
+.assignment__document > :first-child {
+  margin-top: 0;
+}
+
+.assignment__document h2 {
+  font-size: 1.35em;
+}
+
+.assignment__document h3 {
+  font-size: 1.15em;
+}
+
+.assignment__document :is(ul, ol) {
+  padding-left: var(--space-lg);
+}
+
+.assignment__document li p {
+  margin: 0;
+}
+
+.assignment__document a {
+  color: var(--teal-deep);
+  text-decoration: underline;
+}
+
+.assignment__document blockquote {
+  padding-left: var(--space-md);
+  border-left: 3px solid var(--hairline);
+  color: var(--slate);
+}
+
+.assignment__document pre {
+  overflow-x: auto;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.assignment__document p.is-editor-empty:first-child::before {
+  float: left;
+  height: 0;
+  color: var(--slate);
+  pointer-events: none;
+  content: attr(data-placeholder);
+}
+
+@media (min-width: 768px) {
+  .assignment__sheet {
+    padding: var(--space-xl) var(--space-xxl);
+  }
+
+  .assignment__toolbar {
+    top: 56px;
+  }
+}

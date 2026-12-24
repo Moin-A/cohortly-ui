@@ -28,6 +28,9 @@ type Documents = {
     "\n  mutation SubmitCohort($id: ID!) {\n    submitCohort(id: $id) {\n      cohort { id status joinUrl }\n      errors { field message }\n    }\n  }\n": typeof types.SubmitCohortDocument,
     "\n  query Profile {\n    viewer {\n      id\n      email\n      name\n    }\n  }\n": typeof types.ProfileDocument,
     "\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": typeof types.UpdateProfileDocument,
+    "\n  query Assignment($cohortId: ID!, $id: ID!) {\n    cohort(id: $cohortId) { id title canEdit }\n    activity(id: $id) {\n      id\n      title\n      item {\n        __typename\n        ... on Assignment { instructions }\n      }\n    }\n  }\n": typeof types.AssignmentDocument,
+    "\n  mutation RenameAssignment($id: ID!, $title: String!) {\n    updateActivity(id: $id, title: $title) {\n      errors { field message }\n    }\n  }\n": typeof types.RenameAssignmentDocument,
+    "\n  mutation UpdateAssignment($id: ID!, $instructions: String!) {\n    updateAssignment(id: $id, instructions: $instructions) {\n      errors { field message }\n    }\n  }\n": typeof types.UpdateAssignmentDocument,
     "\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n": typeof types.CohortsListDocument,
     "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      pricePaise\n      capacity\n      status\n      joinUrl\n      canEdit\n      liveSession { id status }\n      liveSessions { id recordings { id } }\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n": typeof types.CohortDetailDocument,
     "\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n": typeof types.GoLiveDocument,
@@ -48,6 +51,9 @@ const documents: Documents = {
     "\n  mutation SubmitCohort($id: ID!) {\n    submitCohort(id: $id) {\n      cohort { id status joinUrl }\n      errors { field message }\n    }\n  }\n": types.SubmitCohortDocument,
     "\n  query Profile {\n    viewer {\n      id\n      email\n      name\n    }\n  }\n": types.ProfileDocument,
     "\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n": types.UpdateProfileDocument,
+    "\n  query Assignment($cohortId: ID!, $id: ID!) {\n    cohort(id: $cohortId) { id title canEdit }\n    activity(id: $id) {\n      id\n      title\n      item {\n        __typename\n        ... on Assignment { instructions }\n      }\n    }\n  }\n": types.AssignmentDocument,
+    "\n  mutation RenameAssignment($id: ID!, $title: String!) {\n    updateActivity(id: $id, title: $title) {\n      errors { field message }\n    }\n  }\n": types.RenameAssignmentDocument,
+    "\n  mutation UpdateAssignment($id: ID!, $instructions: String!) {\n    updateAssignment(id: $id, instructions: $instructions) {\n      errors { field message }\n    }\n  }\n": types.UpdateAssignmentDocument,
     "\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n": types.CohortsListDocument,
     "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      pricePaise\n      capacity\n      status\n      joinUrl\n      canEdit\n      liveSession { id status }\n      liveSessions { id recordings { id } }\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n": types.CohortDetailDocument,
     "\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n": types.GoLiveDocument,
@@ -124,6 +130,18 @@ export function graphql(source: "\n  query Profile {\n    viewer {\n      id\n  
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateProfile($name: String!) {\n    updateProfile(name: $name) {\n      viewer {\n        id\n        name\n      }\n      errors {\n        field\n        message\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Assignment($cohortId: ID!, $id: ID!) {\n    cohort(id: $cohortId) { id title canEdit }\n    activity(id: $id) {\n      id\n      title\n      item {\n        __typename\n        ... on Assignment { instructions }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Assignment($cohortId: ID!, $id: ID!) {\n    cohort(id: $cohortId) { id title canEdit }\n    activity(id: $id) {\n      id\n      title\n      item {\n        __typename\n        ... on Assignment { instructions }\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RenameAssignment($id: ID!, $title: String!) {\n    updateActivity(id: $id, title: $title) {\n      errors { field message }\n    }\n  }\n"): (typeof documents)["\n  mutation RenameAssignment($id: ID!, $title: String!) {\n    updateActivity(id: $id, title: $title) {\n      errors { field message }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateAssignment($id: ID!, $instructions: String!) {\n    updateAssignment(id: $id, instructions: $instructions) {\n      errors { field message }\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateAssignment($id: ID!, $instructions: String!) {\n    updateAssignment(id: $id, instructions: $instructions) {\n      errors { field message }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

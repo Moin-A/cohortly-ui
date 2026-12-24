@@ -3,8 +3,8 @@
 //
 // 1. Basic Details: Next saves them (GraphQL createCohort, or updateCohort
 //    once the cohort exists), then the image over REST (it's a file).
-// 2. Chapters & Activities (CohortContentStep): add and remove them; each
-//    change is saved straight away, and Next adds a name still typed in.
+// 2. Chapters & Activities (CohortContentStep): add, rename and remove them;
+//    each change is saved straight away, and Next saves a name still typed in.
 // 3. Pricing & Seats (CohortPricingStep): Next saves them.
 // 4. Settings: a placeholder, nothing to set yet.
 // 5. Review & Create (CohortReviewStep): everything, with an Edit button per
@@ -12,7 +12,7 @@
 //    and shows its join link.
 //
 // Closing after anything was saved (Done, Cancel, × or Escape) hands the
-// cohort to onSaved. With a name typed in step 2 but not added, it asks first.
+// cohort to onSaved. With a name typed in step 2 but not saved, it asks first.
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, Icon } from '@cohortly/ui'
 import { useMutation } from 'urql'
@@ -129,7 +129,7 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
   const [uploading, setUploading] = useState(false)
   // Whether anything was saved, so closing tells the page to refresh.
   const [changed, setChanged] = useState(false)
-  // A chapter or activity name typed in step 2 but not added yet.
+  // A chapter or activity name typed in step 2 but not saved yet.
   const [typed, setTyped] = useState<string>()
   const fileInput = useRef<HTMLInputElement>(null)
   const [creating, createCohort] = useMutation(CreateCohortMutation)
@@ -160,7 +160,7 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
 
   // Closing after a save hands the cohort to the page (to open or refresh it).
   const close = useCallback(() => {
-    if (typed && !window.confirm(`“${typed}” hasn't been added yet. Close without adding it?`)) return
+    if (typed && !window.confirm(`“${typed}” hasn't been saved yet. Close without saving it?`)) return
     if (changed && cohortId) onSaved?.({ id: cohortId, title: title.trim() })
     onClose()
   }, [typed, changed, cohortId, title, onSaved, onClose])

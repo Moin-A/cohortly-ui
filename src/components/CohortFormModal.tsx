@@ -4,7 +4,7 @@
 // 1. Basic Details: Next saves them (GraphQL createCohort, or updateCohort
 //    once the cohort exists), then the image over REST (it's a file).
 // 2. Chapters & Activities (CohortContentStep): add and remove them; each
-//    change is saved straight away.
+//    change is saved straight away, and Next adds a name still typed in.
 // 3. Pricing & Seats (CohortPricingStep): Next saves them.
 // 4. Settings: a placeholder, nothing to set yet.
 // 5. Review & Create (CohortReviewStep): everything, with an Edit button per
@@ -12,7 +12,7 @@
 //    and shows its join link.
 //
 // Closing after anything was saved (Done, Cancel, × or Escape) hands the
-// cohort to onSaved.
+// cohort to onSaved. With a name typed in step 2 but not added, it asks first.
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, Icon } from '@cohortly/ui'
 import { useMutation } from 'urql'
@@ -129,6 +129,8 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
   const [uploading, setUploading] = useState(false)
   // Whether anything was saved, so closing tells the page to refresh.
   const [changed, setChanged] = useState(false)
+  // A chapter or activity name typed in step 2 but not added yet.
+  const [typed, setTyped] = useState<string>()
   const fileInput = useRef<HTMLInputElement>(null)
   const [creating, createCohort] = useMutation(CreateCohortMutation)
   const [updating, updateCohort] = useMutation(UpdateCohortMutation)
@@ -158,9 +160,10 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
 
   // Closing after a save hands the cohort to the page (to open or refresh it).
   const close = useCallback(() => {
+    if (typed && !window.confirm(`“${typed}” hasn't been added yet. Close without adding it?`)) return
     if (changed && cohortId) onSaved?.({ id: cohortId, title: title.trim() })
     onClose()
-  }, [changed, cohortId, title, onSaved, onClose])
+  }, [typed, changed, cohortId, title, onSaved, onClose])
 
   // Step 1: save the details, then the image, then go on to step 2.
   async function saveDetails(event: FormEvent) {
@@ -302,21 +305,9 @@ export function CohortFormModal({ cohort: editing, onClose, onSaved }: {
               </Button>
             </div>
           </form>
-        ) : step === 1 ? (
-          <div className="cohort-modal__main">
-            {stepHeader('Group the cohort into chapters, and add what learners do in each.')}
-
-            {cohortId && <CohortContentStep cohortId={cohortId} onChange={() => setChanged(true)} />}
-
-            <div className="cohort-modal__footer">
-              <Button variant="secondary" type="button" icon="arrow-left" onClick={goBack} style={PILL_BUTTON}>
-                Back
-              </Button>
-              <Button variant="primary" type="button" icon="arrow-right" iconPosition="right" onClick={goNext} style={PILL_BUTTON}>
-                {nextLabel}
-              </Button>
-            </div>
-          </div>
+        ) : step === 1 ? cohortId && (
+          <CohortContentStep cohortId={cohortId} header={stepHeader('Group the cohort into chapters, and add what learners do in each.')}
+            submitLabel={nextLabel} onBack={goBack} onNext={goNext} onChange={() => setChanged(true)} onTyped={setTyped} />
         ) : step === 2 ? cohortId && (
           <CohortPricingStep cohortId={cohortId} header={stepHeader('What students pay to join, and how many can.')}
             submitLabel={nextLabel} onBack={goBack}

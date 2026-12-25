@@ -3,13 +3,14 @@
 .cohorts-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-md);
+  margin-top: calc(-1 * var(--space-xxs)); /* as much space above the header as below it */
 }
 
 .cohorts-page__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
 }
@@ -17,11 +18,11 @@
 .cohorts-page__title {
   font-size: var(--text-h3-size);
   font-weight: var(--weight-heavy);
+  line-height: 1.2;
   color: var(--navy);
 }
 
 .cohorts-page__lead {
-  margin-top: var(--space-xxs);
   font-size: var(--text-body-sm-size);
   color: var(--slate);
 }
@@ -29,6 +30,12 @@
 .cohorts-page__split {
   display: grid;
   gap: var(--space-lg);
+}
+
+@media (min-width: 768px) {
+  .cohorts-page {
+    margin-top: calc(-1 * var(--space-xs));
+  }
 }
 
 /* Phones and tablets: the list, or the selected cohort. */

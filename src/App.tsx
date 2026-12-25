@@ -110,7 +110,8 @@ function AppRoutes() {
           <Route path={HOME_PATH} element={<DashboardPage user={user} />} />
           <Route path="/cohorts/:cohortId?" element={<CohortsPage user={user} />} />
           <Route path="/cohorts/:cohortId/assignments/:activityId" element={<Suspense fallback={null}><AssignmentPage /></Suspense>} />
-          <Route path="/cohorts/:cohortId/live" element={user.role === 'teacher' ? <GoLivePage /> : <WatchPage />} />
+          <Route path="/cohorts/:cohortId/live/:activityId" element={<GoLivePage />} />
+          <Route path="/cohorts/:cohortId/live" element={user.role === 'teacher' ? <Navigate to=".." relative="path" replace /> : <WatchPage />} />
         </Route>
       ) : (
         <Route path={HOME_PATH} element={<LandingPage />} />

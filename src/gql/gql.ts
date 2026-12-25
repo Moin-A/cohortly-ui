@@ -33,7 +33,7 @@ type Documents = {
     "\n  mutation UpdateAssignment($id: ID!, $instructions: String!) {\n    updateAssignment(id: $id, instructions: $instructions) {\n      errors { field message }\n    }\n  }\n": typeof types.UpdateAssignmentDocument,
     "\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n": typeof types.CohortsListDocument,
     "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      pricePaise\n      capacity\n      status\n      joinUrl\n      canEdit\n      liveSession { id status }\n      liveSessions { id recordings { id } }\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n": typeof types.CohortDetailDocument,
-    "\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n": typeof types.GoLiveDocument,
+    "\n  query GoLive($cohortId: ID!, $activityId: ID!) {\n    cohort(id: $cohortId) {\n      id\n      title\n      canEdit\n    }\n    activity(id: $activityId) {\n      id\n      title\n      item {\n        __typename\n        ... on LiveSession { id status }\n      }\n    }\n  }\n": typeof types.GoLiveDocument,
     "\n  query Watch($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      liveSession { id status }\n    }\n  }\n": typeof types.WatchDocument,
 };
 const documents: Documents = {
@@ -56,7 +56,7 @@ const documents: Documents = {
     "\n  mutation UpdateAssignment($id: ID!, $instructions: String!) {\n    updateAssignment(id: $id, instructions: $instructions) {\n      errors { field message }\n    }\n  }\n": types.UpdateAssignmentDocument,
     "\n  query CohortsList {\n    cohorts {\n      id\n      title\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      updatedAt\n    }\n  }\n": types.CohortsListDocument,
     "\n  query CohortDetail($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      description\n      imageUrl\n      startsAt\n      endsAt\n      scheduleStatus\n      studentCount\n      pricePaise\n      capacity\n      status\n      joinUrl\n      canEdit\n      liveSession { id status }\n      liveSessions { id recordings { id } }\n      chapters {\n        id\n        title\n        activities {\n          id\n          title\n          item {\n            __typename\n            ... on Lesson { durationMinutes }\n            ... on Quiz { opensAt durationMinutes }\n            ... on Assignment { dueAt }\n            ... on LiveSession { status scheduledStartAt scheduledEndAt }\n          }\n        }\n      }\n    }\n  }\n": types.CohortDetailDocument,
-    "\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n": types.GoLiveDocument,
+    "\n  query GoLive($cohortId: ID!, $activityId: ID!) {\n    cohort(id: $cohortId) {\n      id\n      title\n      canEdit\n    }\n    activity(id: $activityId) {\n      id\n      title\n      item {\n        __typename\n        ... on LiveSession { id status }\n      }\n    }\n  }\n": types.GoLiveDocument,
     "\n  query Watch($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      liveSession { id status }\n    }\n  }\n": types.WatchDocument,
 };
 
@@ -153,7 +153,7 @@ export function graphql(source: "\n  query CohortDetail($id: ID!) {\n    cohort(
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n"): (typeof documents)["\n  query GoLive($id: ID!) {\n    cohort(id: $id) {\n      id\n      title\n      canEdit\n      liveSession { id status startedAt }\n    }\n  }\n"];
+export function graphql(source: "\n  query GoLive($cohortId: ID!, $activityId: ID!) {\n    cohort(id: $cohortId) {\n      id\n      title\n      canEdit\n    }\n    activity(id: $activityId) {\n      id\n      title\n      item {\n        __typename\n        ... on LiveSession { id status }\n      }\n    }\n  }\n"): (typeof documents)["\n  query GoLive($cohortId: ID!, $activityId: ID!) {\n    cohort(id: $cohortId) {\n      id\n      title\n      canEdit\n    }\n    activity(id: $activityId) {\n      id\n      title\n      item {\n        __typename\n        ... on LiveSession { id status }\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

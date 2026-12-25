@@ -1,5 +1,5 @@
-// The teacher's side of a live class (/cohorts/:cohortId/live): check the
-// camera, go live, end the class. Leaving the page doesn't end the class, so
+// The teacher's side of a live session (/cohorts/:cohortId/live/:activityId):
+// check the camera, go live, end the class. Leaving the page doesn't end the class, so
 // a reload or a crash can be recovered from: the cohort page offers to rejoin.
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -14,12 +14,19 @@ import { useCamera } from '../live/useCamera'
 import './LivePage.css'
 
 const GoLiveQueryDoc = graphql(`
-  query GoLive($id: ID!) {
-    cohort(id: $id) {
+  query GoLive($cohortId: ID!, $activityId: ID!) {
+    cohort(id: $cohortId) {
       id
       title
       canEdit
-      liveSession { id status startedAt }
+    }
+    activity(id: $activityId) {
+      id
+      title
+      item {
+        __typename
+        ... on LiveSession { id status }
+      }
     }
   }
 `)
@@ -70,14 +77,13 @@ function TrackToggle({ stream, kind }: { stream: MediaStream; kind: 'audio' | 'v
   )
 }
 
-function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => void }) {
+function Studio({ cohort, session, onChanged }: StudioProps) {
   const { stream, error: cameraError, retry, stop } = useCamera()
   const video = useRef<HTMLVideoElement>(null)
   const connection = useRef<RTCPeerConnection | null>(null)
   const [phase, setPhase] = useState<Phase>('preview')
-  // The class started here, before the query catches up with it.
-  const [startedId, setStartedId] = useState<string | null>(null)
-  const sessionId = startedId ?? cohort.liveSession?.id ?? null
+  // Started here, before the query catches up with it.
+  const [started, setStarted] = useState(false)
   const [startedAt, setStartedAt] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
@@ -132,13 +138,13 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
     setError(null)
     setPhase('connecting')
     try {
-      const id = sessionId ?? String((await api.live.start(cohort.id)).id)
-      setStartedId(id)
+      if (!started && session.status !== 'starting' && session.status !== 'live') await api.live.start(session.id)
+      setStarted(true)
       connection.current?.close()
-      const { connection: opened, liveSession } = await publishStream(id, stream)
+      const { connection: opened, liveSession } = await publishStream(session.id, stream)
       connection.current = opened
       setStartedAt(liveSession.started_at)
-      startRecording(id)
+      startRecording(session.id)
 
       const follow = () => {
         if (connection.current !== opened) return // replaced by a newer one
@@ -154,18 +160,17 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
       setPhase(before)
       // Started in another tab, or ended meanwhile: find out which.
       if (problem instanceof ApiError && problem.status === 409) {
-        setStartedId(null)
+        setStarted(false)
         onChanged()
       }
     }
   }
 
   async function end() {
-    if (!sessionId) return
     setError(null)
     setEnding(true)
     try {
-      await api.live.end(sessionId)
+      await api.live.end(session.id)
       connection.current?.close()
       connection.current = null
       saveRecording() // before the camera stops; not awaited
@@ -193,7 +198,7 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
     )
   }
 
-  const rejoining = cohort.liveSession?.status === 'live'
+  const rejoining = session.status === 'live'
   return (
     <>
       <div className="live__stage">
@@ -229,7 +234,7 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
         {phase === 'lost' && (
           <Button variant="primary" type="button" icon="refresh-cw" style={PILL_BUTTON} onClick={goLive}>Reconnect</Button>
         )}
-        {(onAir || rejoining) && sessionId && (confirming ? (
+        {(onAir || rejoining) && (confirming ? (
           <span className="live__confirm">
             End the class for everyone?
             <button type="button" className="live__end" onClick={end} disabled={ending}>{ending ? 'Ending…' : 'Yes, end it'}</button>
@@ -243,22 +248,25 @@ function Studio({ cohort, onChanged }: { cohort: LiveCohort; onChanged: () => vo
   )
 }
 
-interface LiveCohort {
-  id: string
-  title: string
-  liveSession: { id: string; status: string } | null
+interface StudioProps {
+  cohort: { id: string; title: string }
+  session: { id: string; status: string }
+  onChanged: () => void
 }
 
 export function GoLivePage() {
-  const { cohortId = '' } = useParams()
-  const [{ data, error }, refetch] = useQuery({ query: GoLiveQueryDoc, variables: { id: cohortId }, requestPolicy: 'cache-and-network' })
+  const { cohortId = '', activityId = '' } = useParams()
+  const [{ data, error }, refetch] = useQuery({ query: GoLiveQueryDoc, variables: { cohortId, activityId }, requestPolicy: 'cache-and-network' })
   const cohort = data?.cohort
+  const item = data?.activity?.item
 
   let body
-  if (cohort?.canEdit) {
-    body = <Studio cohort={cohort} onChanged={() => refetch({ requestPolicy: 'network-only' })} />
+  if (cohort?.canEdit && item?.__typename === 'LiveSession') {
+    body = <Studio cohort={cohort} session={item} onChanged={() => refetch({ requestPolicy: 'network-only' })} />
   } else if (error) {
     body = <p className="live__message" role="alert">{error.message}</p>
+  } else if (cohort?.canEdit) {
+    body = <p className="live__message">This live session isn't available.</p>
   } else if (data) {
     body = <p className="live__message">Only this cohort's teacher can go live.</p>
   } else {
@@ -268,7 +276,7 @@ export function GoLivePage() {
   return (
     <div className="live">
       <Link to={`/cohorts/${cohortId}`} className="live__back"><Icon name="arrow-left" size={16} /> Back to cohort</Link>
-      {cohort && <h1 className="live__title">{cohort.title}</h1>}
+      {data?.activity && <h1 className="live__title">{data.activity.title}</h1>}
       {body}
     </div>
   )

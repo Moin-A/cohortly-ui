@@ -221,7 +221,7 @@
 .cohort-detail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
   min-width: 0;
   padding: var(--space-lg);
   border: 1px solid var(--hairline-soft);
@@ -333,13 +333,13 @@
 
 .cohort-detail__body {
   display: grid;
-  gap: var(--space-md);
+  gap: var(--space-sm);
 }
 
 .cohort-detail__main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
   min-width: 0;
 }
 
@@ -350,7 +350,7 @@
 }
 
 .cohort-panel__title {
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-xs) var(--space-md);
   border-bottom: 1px solid var(--hairline-soft);
   background: var(--surface-quiet);
   font-size: var(--text-body-sm-size);
@@ -359,7 +359,7 @@
 }
 
 .cohort-panel__empty {
-  padding: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
   font-size: var(--text-body-sm-size);
   color: var(--slate);
 }
@@ -381,7 +381,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-xs) var(--space-md);
 }
 
 .cohort-chapter__number {
@@ -412,14 +412,14 @@
 }
 
 .cohort-activities {
-  padding: var(--space-xs) var(--space-md) var(--space-md) calc(var(--space-md) + 22px + var(--space-sm));
+  padding: var(--space-xxs) var(--space-md) var(--space-xs) calc(var(--space-md) + 22px + var(--space-sm));
 }
 
 .cohort-activity {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: var(--space-xs) 0;
+  padding: 6px 0;
   font-size: var(--text-caption-size);
 }
 
@@ -468,11 +468,11 @@
 .cohort-detail__rail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
 }
 
 .cohort-rail__section + .cohort-rail__section {
-  padding-top: var(--space-md);
+  padding-top: var(--space-sm);
   border-top: 1px solid var(--hairline-soft);
 }
 
@@ -486,7 +486,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  margin-top: var(--space-xs);
+  margin-top: var(--space-xxs);
   font-size: var(--text-body-sm-size);
   color: var(--slate);
 }

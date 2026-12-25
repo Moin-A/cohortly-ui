@@ -192,7 +192,7 @@
   background: var(--surface-sunken);
 }
 
-.assignment__document p.is-editor-empty:first-child::before {
+.assignment__document .is-empty::before {
   float: left;
   height: 0;
   color: var(--slate);

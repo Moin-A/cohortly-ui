@@ -1,11 +1,12 @@
 // An assignment's document (/cohorts/:cohortId/assignments/:activityId). The
 // cohort's teacher writes it here in a rich text editor, and it saves by
-// itself; its students read it. App loads this page only when it's opened, as
+// itself; its students read it. It always starts with a heading, which can be
+// reworded but not removed: search splits documents by heading. App loads this page only when it's opened, as
 // the editor is large.
 import { useId, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { Placeholder } from '@tiptap/extensions'
-import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
+import { EditorContent, Node, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { useMutation, useQuery } from 'urql'
 import { Icon } from '@cohortly/ui'
@@ -48,16 +49,45 @@ const UpdateAssignmentMutation = graphql(`
 
 type Activity = NonNullable<AssignmentQuery['activity']>
 
+const DEFAULT_HEADING = 'Instructions'
+const HEADING_FIRST = /^<h[23]>/
+const EMPTY_HEADING_FIRST = /^<(h[23])><\/\1>/
+
+// A document whose first block is a heading. The editor refuses any change
+// that would leave it without one.
+const HeadedDocument = Node.create({ name: 'doc', topNode: true, content: 'heading block*' })
+
+// The document to save: blank while there's only the default heading.
+function savedHtml(editor: Editor): string {
+  const text = editor.state.doc.textContent.trim()
+  if (!text || text === DEFAULT_HEADING) return ''
+  return editor.getHTML().replace(EMPTY_HEADING_FIRST, `<$1>${DEFAULT_HEADING}</$1>`)
+}
+
+// Clearing the first heading brings the default one back on leaving it.
+function restoreHeading(editor: Editor) {
+  const heading = editor.state.doc.firstChild
+  if (!heading || heading.textContent.trim()) return
+  editor.commands.insertContentAt({ from: 1, to: 1 + heading.content.size }, DEFAULT_HEADING)
+}
+
+function placeholder(editor: Editor, node: { type: { name: string } }) {
+  if (node.type.name === 'heading') return 'Heading'
+  return savedHtml(editor) ? '' : 'Write the assignment here…'
+}
+
 function useDocument(content: string, { editable, onChange }: { editable: boolean; onChange?: (html: string) => void }) {
   return useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: !editable, defaultProtocol: 'https' } }),
-      Placeholder.configure({ placeholder: 'Write the assignment here…' }),
+      ...(editable ? [HeadedDocument] : []),
+      StarterKit.configure({ ...(editable && { document: false, trailingNode: { node: 'paragraph' } }), heading: { levels: [2, 3] }, link: { openOnClick: !editable, defaultProtocol: 'https' } }),
+      Placeholder.configure({ showOnlyCurrent: false, placeholder: ({ editor, node }) => placeholder(editor, node) }),
     ],
-    content,
+    content: editable && !HEADING_FIRST.test(content) ? `<h2>${DEFAULT_HEADING}</h2>${content || '<p></p>'}` : content,
     editable,
     editorProps: { attributes: { class: 'assignment__document', 'aria-label': 'Assignment document' } },
-    onUpdate: ({ editor }) => onChange?.(editor.isEmpty ? '' : editor.getHTML()),
+    onUpdate: ({ editor }) => onChange?.(savedHtml(editor)),
+    onBlur: ({ editor }) => { if (editable) restoreHeading(editor) },
   })
 }
 
@@ -145,7 +175,8 @@ function AssignmentEditor({ cohortId, activity, instructions }: { cohortId: stri
           onKeyDown={(event) => {
             if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
             event.preventDefault()
-            editor?.commands.focus('start')
+            // Past the heading, to where the writing goes.
+            editor?.commands.focus((editor.state.doc.firstChild?.nodeSize ?? 0) + 1)
           }} />
         {editor && <Toolbar editor={editor} />}
         <EditorContent editor={editor} />

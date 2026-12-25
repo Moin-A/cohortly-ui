@@ -18,8 +18,9 @@ export interface PublishedTrack {
 // Api::LiveSessionParticipantsController). Going live is start, connect,
 // publish; after a dropped connection, connect and publish again.
 export class LiveApi extends BaseApi {
-  start(cohortId: string | number) {
-    return this.post<LiveSession>(`/api/cohorts/${cohortId}/live_sessions`)
+  // One that's planned in a chapter.
+  start(id: string | number) {
+    return this.post<LiveSession>(`/api/live_sessions/${id}/start`)
   }
 
   connect(id: string | number) {

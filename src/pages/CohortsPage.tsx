@@ -178,7 +178,16 @@ function activityMeta({ item }: Activity): string {
   }
 }
 
-function Chapters({ cohort: { id: cohortId, chapters, canEdit } }: { cohort: DetailCohort }) {
+// How the teacher starts a live session, or gets back to it. One at a time:
+// while a class is live, the others can't be started.
+function goLiveLabel({ item }: Activity, { canEdit, liveSession }: DetailCohort) {
+  if (!canEdit || item.__typename !== 'LiveSession' || item.status === 'ended') return
+  if (item.status === 'live') return 'Rejoin class'
+  return liveSession?.status === 'live' ? undefined : 'Go live'
+}
+
+function Chapters({ cohort }: { cohort: DetailCohort }) {
+  const { id: cohortId, chapters, canEdit } = cohort
   if (chapters.length === 0) {
     return <p className="cohort-panel__empty">No chapters yet. Chapters and their activities will show here.</p>
   }
@@ -200,6 +209,12 @@ function Chapters({ cohort: { id: cohortId, chapters, canEdit } }: { cohort: Det
                   <Icon name={ACTIVITY_ICON[activity.item.__typename ?? ''] ?? 'circle'} size={16} color="var(--teal-deep)" />
                   <span className="cohort-activity__title">{activity.title}</span>
                   <span className="cohort-activity__meta">{activityMeta(activity)}</span>
+                  {goLiveLabel(activity, cohort) && (
+                    <Link className="cohort-activity__open" to={`/cohorts/${cohortId}/live/${activity.id}`}
+                      aria-label={`${goLiveLabel(activity, cohort)}: ${activity.title}`}>
+                      <Icon name="radio" size={14} /> {goLiveLabel(activity, cohort)}
+                    </Link>
+                  )}
                   {activity.item.__typename === 'Assignment' && (
                     <Link className="cohort-activity__open" to={`/cohorts/${cohortId}/assignments/${activity.id}`}
                       aria-label={`${canEdit ? 'Edit' : 'Open'} assignment ${activity.title}`}>
@@ -271,9 +286,6 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
           <CohortChat recordingId={firstRecordingId(cohort)} open={chatOpen} onOpenChange={setChatOpen} />
           {cohort.canEdit && (
             <>
-              <Button variant="primary" size="sm" icon="radio" style={PILL_BUTTON} onClick={() => navigate(`/cohorts/${cohort.id}/live`)}>
-                {cohort.liveSession?.status === 'live' ? 'Rejoin class' : 'Go live'}
-              </Button>
               <Button variant="secondary" size="sm" icon="pencil" style={PILL_BUTTON} onClick={() => setEditing(true)}>Edit</Button>
             </>
           )}

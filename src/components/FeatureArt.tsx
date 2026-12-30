@@ -1,24 +1,42 @@
 // The four pictures on the landing page, one per feature. Drawn rather than
 // loaded as images, so they stay sharp at any size. The text beside each one
 // says what it shows, so screen readers skip them.
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 const NAVY = 'var(--brand-navy)'
 const CARD_LINE = '#d3deed'
 const BLOCK = '#dee6f1'
 
 // Drawn at its design size, or smaller to fit; LandingPage.css shrinks it on phones.
+// Its pieces settle into place once, when it's scrolled into view.
 function Art({ width, height, children }: { width: number; height: number; children: ReactNode }) {
+  const svg = useRef<SVGSVGElement>(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setSeen(true)
+      observer.disconnect()
+    }, { threshold: 0.35 })
+    observer.observe(svg.current!)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <svg className="feature-art" viewBox={`0 0 ${width} ${height}`} style={{ '--art-width': `${width}px` } as CSSProperties} aria-hidden="true">
+    <svg ref={svg} className={seen ? 'feature-art feature-art--seen' : 'feature-art'} viewBox={`0 0 ${width} ${height}`} style={{ '--art-width': `${width}px` } as CSSProperties} aria-hidden="true">
       {children}
     </svg>
   )
 }
 
 // A tilted piece: x and y are its middle; what's inside starts at its top left.
-function Piece({ x, y, width, height, tilt, children }: { x: number; y: number; width: number; height: number; tilt: number; children: ReactNode }) {
-  return <g transform={`translate(${x} ${y}) rotate(${tilt}) translate(${-width / 2} ${-height / 2})`}>{children}</g>
+// order: which one arrives first, second, third.
+function Piece({ x, y, width, height, tilt, order = 0, children }: { x: number; y: number; width: number; height: number; tilt: number; order?: number; children: ReactNode }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${tilt}) translate(${-width / 2} ${-height / 2})`}>
+      <g className="feature-art__piece" style={{ '--order': order } as CSSProperties}>{children}</g>
+    </g>
+  )
 }
 
 const DAY = { width: 42.9, height: 37.4 }
@@ -84,13 +102,13 @@ export function ChatArt() {
           <text x={16} y={28.3}>Is the homework</text>
           <text x={16} y={50.8}>due Friday?</text>
         </Piece>
-        <Piece x={174.7} y={121.9} width={212} height={68} tilt={1.5}>
+        <Piece x={174.7} y={121.9} width={212} height={68} tilt={1.5} order={1}>
           <path fill="var(--mint)" d={bubble(212, 68, 'right')} />
           <text x={16} y={28.3}>Sunday. Take</text>
           <text x={16} y={50.8}>your time.</text>
         </Piece>
       </g>
-      <Piece x={33.9} y={187.4} width={65} height={38} tilt={-1.5}>
+      <Piece x={33.9} y={187.4} width={65} height={38} tilt={-1.5} order={2}>
         <path fill="#2a3f6e" d={bubble(65, 38, 'left')} />
         {[-13.3, 0, 13.3].map((x) => <circle key={x} cx={32.5 + x} cy={19} r={3.7} fill="#fff" />)}
       </Piece>
@@ -101,9 +119,9 @@ export function ChatArt() {
 const ORG = { width: 228, height: 67.5 }
 
 // Someone else's workspace: locked, with only its outlines to see.
-function OtherOrg({ y, tilt, children }: { y: number; tilt: number; children: ReactNode }) {
+function OtherOrg({ y, tilt, order, children }: { y: number; tilt: number; order: number; children: ReactNode }) {
   return (
-    <Piece x={115} y={y} {...ORG} tilt={tilt}>
+    <Piece x={115} y={y} {...ORG} tilt={tilt} order={order}>
       <rect {...ORG} rx={14} fill="#f5f8fd" />
       <g clipPath="url(#feature-art-org)" fill={BLOCK}>{children}</g>
       <rect x={0.6} y={0.6} width={ORG.width - 1.2} height={ORG.height - 1.2} rx={13.4} fill="none" stroke={CARD_LINE} strokeWidth={1.2} />
@@ -139,8 +157,8 @@ export function OrgsArt() {
         <path d="m20.7 22.6 2.3 2.3 4.2-4.4" fill="none" stroke={NAVY} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
         <text x={39.5} y={28.4} fontSize={15} fontWeight={700} letterSpacing={-0.2} fill="#fff">Your org</text>
       </Piece>
-      <OtherOrg y={94.8} tilt={1.5}><Dots x={20} bar={3} /><Stub x={88} /><Pill x={154} /></OtherOrg>
-      <OtherOrg y={173} tilt={-1}><Pill x={15.5} /><Dots x={92} bar={1} /><Stub x={161.5} /></OtherOrg>
+      <OtherOrg y={94.8} tilt={1.5} order={1}><Dots x={20} bar={3} /><Stub x={88} /><Pill x={154} /></OtherOrg>
+      <OtherOrg y={173} tilt={-1} order={2}><Pill x={15.5} /><Dots x={92} bar={1} /><Stub x={161.5} /></OtherOrg>
     </Art>
   )
 }

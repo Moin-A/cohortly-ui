@@ -7,17 +7,20 @@ const NAVY = 'var(--brand-navy)'
 const CARD_LINE = '#d3deed'
 const BLOCK = '#dee6f1'
 
+// How much of a picture has to be on screen for it to appear.
+const VISIBLE = 0.35
+
 // Drawn at its design size, or smaller to fit; LandingPage.css shrinks it on phones.
-// Its pieces settle into place once, when it's scrolled into view.
+// Its pieces settle into place when it's scrolled into view, and leave when it
+// drops off the bottom again. Scrolled past, off the top, they stay.
 function Art({ width, height, children }: { width: number; height: number; children: ReactNode }) {
   const svg = useRef<SVGSVGElement>(null)
   const [seen, setSeen] = useState(false)
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      setSeen(true)
-      observer.disconnect()
-    }, { threshold: 0.35 })
+    const observer = new IntersectionObserver((entries) => {
+      const { intersectionRatio, boundingClientRect } = entries[entries.length - 1]
+      setSeen(intersectionRatio >= VISIBLE || boundingClientRect.top < 0)
+    }, { threshold: VISIBLE })
     observer.observe(svg.current!)
     return () => observer.disconnect()
   }, [])

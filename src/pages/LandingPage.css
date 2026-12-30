@@ -106,8 +106,9 @@
   filter: drop-shadow(0 2px 3px rgb(11 31 69 / 0.14)) drop-shadow(0 16px 18px rgb(11 31 69 / 0.2));
 }
 
-/* Each piece rises and swings into its tilt when its picture comes into view
-   (FeatureArt.tsx); still for people who ask their device for less motion. */
+/* Each piece rises and swings into its tilt when its picture comes into view,
+   and drops away when it leaves (FeatureArt.tsx); still for people who ask
+   their device for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   .feature-art__piece {
     transform-box: fill-box;
@@ -121,6 +122,7 @@
   .feature-art:not(.feature-art--seen) .feature-art__piece {
     opacity: 0;
     transform: translateY(56px) rotate(-9deg) scale(0.92);
+    transition: opacity 0.3s ease-in, transform 0.35s ease-in; /* leaves quickly, all at once */
   }
 }
 

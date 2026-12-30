@@ -74,21 +74,23 @@
 
 /* Feature band */
 .landing-features {
-  flex: 1; /* the white band runs to the bottom of the window */
+  flex: 1; /* the band runs to the bottom of the window */
   padding-block: var(--space-xxl) var(--space-section);
-  background: var(--canvas); /* full width; the grid inside is .page-width */
+  /* Full width; the grid inside is .page-width. Starts in the hero's colour,
+     so there's no line between the two. */
+  background: linear-gradient(var(--surface-page), var(--card-tint-sky) 55%, var(--card-tint-lavender));
 }
 
 .landing-features__grid {
   display: grid;
-  grid-template-columns: 329fr 256fr 282fr 230fr; /* the pictures' own widths */
+  grid-template-columns: 321fr 248fr 282fr 230fr; /* the pictures' own widths */
   align-items: start;
   gap: var(--space-xxl);
 }
 
 /* The pictures hang at different heights, like things pinned to a wall. */
 .landing-feature:nth-child(2) {
-  margin-top: 50px;
+  margin-top: 48px;
 }
 
 .landing-feature:nth-child(4) {
@@ -100,7 +102,8 @@
   width: 100%;
   overflow: visible;
   font-family: var(--font-sans);
-  filter: drop-shadow(0 12px 14px rgb(11 31 69 / 0.13));
+  /* A tight shadow where each tile touches the page, a soft one further down. */
+  filter: drop-shadow(0 2px 3px rgb(11 31 69 / 0.14)) drop-shadow(0 16px 18px rgb(11 31 69 / 0.2));
 }
 
 .landing-feature__title {

@@ -1,16 +1,16 @@
 // The four pictures on the landing page, one per feature. Drawn rather than
 // loaded as images, so they stay sharp at any size. The text beside each one
 // says what it shows, so screen readers skip them.
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 const NAVY = 'var(--brand-navy)'
 const CARD_LINE = '#d3deed'
 const BLOCK = '#dee6f1'
 
-// Sized by its column, up to the size it was designed at.
+// Drawn at its design size, or smaller to fit; LandingPage.css shrinks it on phones.
 function Art({ width, height, children }: { width: number; height: number; children: ReactNode }) {
   return (
-    <svg className="feature-art" viewBox={`0 0 ${width} ${height}`} style={{ maxWidth: width }} aria-hidden="true">
+    <svg className="feature-art" viewBox={`0 0 ${width} ${height}`} style={{ '--art-width': `${width}px` } as CSSProperties} aria-hidden="true">
       {children}
     </svg>
   )

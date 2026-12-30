@@ -99,7 +99,7 @@
 
 .feature-art {
   display: block;
-  width: 100%;
+  width: min(100%, var(--art-width));
   overflow: visible;
   font-family: var(--font-sans);
   /* A tight shadow where each tile touches the page, a soft one further down. */
@@ -147,5 +147,16 @@
 
   .landing-features__grid {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-xxxl);
+    text-align: center;
+  }
+
+  .feature-art {
+    width: calc(var(--art-width) * 0.7);
+  }
+
+  .feature-art,
+  .landing-feature__body {
+    margin-inline: auto;
   }
 }

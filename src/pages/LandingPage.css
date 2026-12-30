@@ -81,38 +81,42 @@
 
 .landing-features__grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 329fr 256fr 282fr 230fr; /* the pictures' own widths */
+  align-items: start;
   gap: var(--space-xxl);
-  text-align: center;
 }
 
-.landing-feature {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  max-width: 280px;
-  margin: 0 auto;
+/* The pictures hang at different heights, like things pinned to a wall. */
+.landing-feature:nth-child(2) {
+  margin-top: 50px;
 }
 
-.landing-feature__icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: var(--space-xs);
-  border-radius: var(--radius-full);
+.landing-feature:nth-child(4) {
+  margin-top: 30px;
+}
+
+.feature-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  font-family: var(--font-sans);
+  filter: drop-shadow(0 12px 14px rgb(11 31 69 / 0.13));
 }
 
 .landing-feature__title {
-  font-size: var(--text-body-size);
-  font-weight: var(--weight-bold);
+  margin-top: var(--space-xl);
+  font-size: var(--text-subtitle-size);
+  line-height: var(--text-h4-lh);
+  letter-spacing: var(--text-h4-ls);
+  font-weight: var(--weight-heavy);
   color: var(--navy);
 }
 
 .landing-feature__body {
-  font-size: var(--text-body-sm-size);
-  line-height: var(--text-body-sm-lh);
+  max-width: 16em; /* no single word left on a line */
+  margin-top: var(--space-xxs);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-lh);
   color: var(--slate);
 }
 
@@ -123,6 +127,11 @@
 
   .landing-features__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-section);
+  }
+
+  .landing-feature:nth-child(n) {
+    margin-top: 0;
   }
 }
 

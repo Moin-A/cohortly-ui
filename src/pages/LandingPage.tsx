@@ -1,16 +1,17 @@
 // Landing page for signed-out visitors at /. Every call to action opens the
 // auth screen; "Start teaching" and "Join a cohort" preselect the role.
-import { Button, Icon } from '@cohortly/ui'
+import { Button } from '@cohortly/ui'
 import { PILL_BUTTON } from '../components/buttonStyle'
+import { CalendarArt, ChatArt, OrgsArt, TicketArt } from '../components/FeatureArt'
 import { LEARN, SiteHeader, TEACH, useRouteLink } from '../components/SiteHeader'
 import heroArt from '../assets/illustrations/landing-hero.webp'
 import './LandingPage.css'
 
 const FEATURES = [
-  { icon: 'calendar', tint: 'var(--card-tint-mint)', color: 'var(--teal-deep)', title: 'Schedule cohorts', body: 'Set times, topics and pricing for your sessions.' },
-  { icon: 'link', tint: 'var(--card-tint-sky)', color: 'var(--blue)', title: 'Paid invite links', body: 'Control access and monetise your expertise.' },
-  { icon: 'message-square-more', tint: 'var(--card-tint-lavender)', color: 'var(--brand-purple)', title: 'In-session chat', body: 'Keep the conversation going in real time.' },
-  { icon: 'shield-check', tint: 'var(--card-tint-mint)', color: 'var(--brand-green)', title: 'Isolated orgs', body: 'Your data stays private and separate from other instructors.' },
+  { Art: CalendarArt, title: 'Schedule cohorts', body: 'Set times, topics and pricing for your sessions.' },
+  { Art: TicketArt, title: 'Paid invite links', body: 'Control access and monetise your expertise.' },
+  { Art: ChatArt, title: 'In-session chat', body: 'Keep the conversation going in real time.' },
+  { Art: OrgsArt, title: 'Isolated orgs', body: 'Your data stays private and separate from other instructors.' },
 ]
 
 function Hero() {
@@ -42,13 +43,11 @@ function Features() {
   return (
     <section className="landing-features" aria-label="Features">
       <div className="landing-features__grid page-width">
-        {FEATURES.map((f) => (
-          <div key={f.title} className="landing-feature">
-            <span className="landing-feature__icon" style={{ background: f.tint }}>
-              <Icon name={f.icon} size={22} color={f.color} />
-            </span>
-            <h2 className="landing-feature__title">{f.title}</h2>
-            <p className="landing-feature__body">{f.body}</p>
+        {FEATURES.map(({ Art, title, body }) => (
+          <div key={title} className="landing-feature">
+            <Art />
+            <h2 className="landing-feature__title">{title}</h2>
+            <p className="landing-feature__body">{body}</p>
           </div>
         ))}
       </div>

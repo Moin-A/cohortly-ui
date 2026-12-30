@@ -6,6 +6,7 @@ import { AppShell } from './components/AppShell'
 import { createGraphqlClient } from './graphql/client'
 import { AuthScreen, type AuthMode, type Role } from './pages/AuthPage'
 import { CohortsPage } from './pages/CohortsPage'
+import { ContentPage } from './pages/ContentPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { GoLivePage } from './pages/GoLivePage'
 import { WatchPage } from './pages/WatchPage'
@@ -108,6 +109,7 @@ function AppRoutes() {
       {user && graphqlClient ? (
         <Route element={<Provider value={graphqlClient}><SignedIn user={user} onSignOut={signOut} /></Provider>}>
           <Route path={HOME_PATH} element={<DashboardPage user={user} />} />
+          <Route path="/content" element={<ContentPage />} />
           <Route path="/cohorts/:cohortId?" element={<CohortsPage user={user} />} />
           <Route path="/cohorts/:cohortId/assignments/:activityId" element={<Suspense fallback={null}><AssignmentPage /></Suspense>} />
           <Route path="/cohorts/:cohortId/live/:activityId" element={<GoLivePage />} />

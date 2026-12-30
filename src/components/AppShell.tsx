@@ -4,7 +4,7 @@
 // sidebar is a drawer opened from the menu button; on wide screens it stays
 // open beside the page.
 //
-// Dashboard, Cohorts and Sign out work; the other links, the bell and the
+// Dashboard, Cohorts, Content and Sign out work; the other links, the bell and the
 // plan card are placeholders until their pages exist.
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router'
@@ -16,7 +16,7 @@ import './AppShell.css'
 const MAIN_NAV = [
   { icon: 'house', label: 'Dashboard', to: '/' },
   { icon: 'layers', label: 'Cohorts', to: '/cohorts' },
-  { icon: 'square-play', label: 'Content' },
+  { icon: 'square-play', label: 'Content', to: '/content' },
   { icon: 'users', label: 'Enrollments' },
   { icon: 'credit-card', label: 'Payments' },
   { icon: 'chart-no-axes-column', label: 'Analytics' },

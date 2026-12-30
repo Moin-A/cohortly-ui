@@ -16,6 +16,9 @@ import './App.css'
 // Loaded when it's opened: the rich text editor is large.
 const AssignmentPage = lazy(() => import('./pages/AssignmentPage').then((page) => ({ default: page.AssignmentPage })))
 
+// So is this one: the video player is too.
+const CohortContentPage = lazy(() => import('./pages/CohortContentPage').then((page) => ({ default: page.CohortContentPage })))
+
 // Where signing in lands.
 const HOME_PATH = '/'
 
@@ -110,6 +113,7 @@ function AppRoutes() {
         <Route element={<Provider value={graphqlClient}><SignedIn user={user} onSignOut={signOut} /></Provider>}>
           <Route path={HOME_PATH} element={<DashboardPage user={user} />} />
           <Route path="/content" element={<ContentPage />} />
+          <Route path="/content/:cohortId" element={<Suspense fallback={null}><CohortContentPage /></Suspense>} />
           <Route path="/cohorts/:cohortId?" element={<CohortsPage user={user} />} />
           <Route path="/cohorts/:cohortId/assignments/:activityId" element={<Suspense fallback={null}><AssignmentPage /></Suspense>} />
           <Route path="/cohorts/:cohortId/live/:activityId" element={<GoLivePage />} />

@@ -129,7 +129,7 @@ function StatusBadge({ status }: { status: string }) {
   )
 }
 
-function Thumbnail({ url, size }: { url?: string | null; size: 'sm' | 'lg' }) {
+export function Thumbnail({ url, size }: { url?: string | null; size: 'sm' | 'lg' }) {
   return (
     <span className={`cohort-thumb cohort-thumb--${size}`}>
       {url ? <img src={url} alt="" /> : <Icon name="image" size={size === 'lg' ? 28 : 20} color="var(--teal-deep)" />}

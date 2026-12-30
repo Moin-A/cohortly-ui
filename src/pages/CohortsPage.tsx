@@ -55,7 +55,7 @@ const CohortDetailQueryDoc = graphql(`
       joinUrl
       canEdit
       liveSession { id status }
-      liveSessions { id recordings { id } }
+      liveSessions { id recordings { id ready } }
       chapters {
         id
         title
@@ -245,10 +245,13 @@ function upcomingSessions(cohort: DetailCohort) {
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
 }
 
-// What the chat asks about for now: the cohort's first recording. Choosing one
-// comes later.
-function firstRecordingId(cohort: DetailCohort) {
-  return cohort.liveSessions.flatMap((session) => session.recordings)[0]?.id
+// What the chat asks about for now: the cohort's newest recording that worked.
+// Choosing one comes later.
+function newestRecordingId(cohort: DetailCohort) {
+  return cohort.liveSessions
+    .flatMap((session) => session.recordings)
+    .filter((recording) => recording.ready)
+    .sort((a, b) => Number(b.id) - Number(a.id))[0]?.id
 }
 
 function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: () => void }) {
@@ -283,7 +286,7 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
           {cohort.description && <p className="cohort-detail__description">{cohort.description}</p>}
         </div>
         <div className="cohort-detail__actions">
-          <CohortChat recordingId={firstRecordingId(cohort)} open={chatOpen} onOpenChange={setChatOpen} />
+          <CohortChat recordingId={newestRecordingId(cohort)} open={chatOpen} onOpenChange={setChatOpen} />
           {cohort.canEdit && (
             <>
               <Button variant="secondary" size="sm" icon="pencil" style={PILL_BUTTON} onClick={() => setEditing(true)}>Edit</Button>

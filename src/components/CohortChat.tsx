@@ -174,7 +174,7 @@ export function CohortChat({ recordingId, open, onOpenChange }: CohortChatProps)
                       <Icon name="send" size={18} />
                     </button>
                   </form>
-                  <p className="cohort-chat__note"><Icon name="info" size={14} color="var(--blue)" aria-hidden="true" /> Answers are based on your class recording.</p>
+                  <p className="cohort-chat__note"><Icon name="info" size={14} color="var(--blue)" aria-hidden="true" /> Answers are based on your class recording and assignments.</p>
                 </footer>
               )}
             </motion.section>

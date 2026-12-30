@@ -27,8 +27,8 @@ const TUESDAY = 1
 
 export function CalendarArt() {
   return (
-    <Art width={329} height={274}>
-      <Piece x={164.5} y={137} width={312} height={252} tilt={4}>
+    <Art width={321} height={263}>
+      <Piece x={160.5} y={131.5} width={312} height={252} tilt={2}>
         <rect width={312} height={252} rx={6} fill="#ffc93c" />
         <g fill={NAVY}>
           <text x={18} y={33.5} fontSize={24} fontWeight={800} letterSpacing={-1}>January</text>
@@ -52,8 +52,8 @@ export function CalendarArt() {
 
 export function TicketArt() {
   return (
-    <Art width={256} height={205}>
-      <Piece x={128} y={102.5} width={240} height={181} tilt={-7}>
+    <Art width={248} height={192}>
+      <Piece x={124} y={96} width={240} height={181} tilt={-3}>
         {/* A rounded card with a bite out of each side, where it tears. */}
         <path fill="#246bb0" d="M16 0H224a16 16 0 0 1 16 16V72.4a9 9 0 0 0 0 18V165a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16V90.4a9 9 0 0 0 0-18V16A16 16 0 0 1 16 0Z" />
         <path d="M17 81.4H222" stroke="#fff" strokeOpacity={0.65} strokeWidth={2} strokeLinecap="round" strokeDasharray="2 7.1" />
@@ -79,18 +79,18 @@ export function ChatArt() {
   return (
     <Art width={282} height={209}>
       <g fill={NAVY} fontSize={17} fontWeight={600}>
-        <Piece x={107.4} y={40.6} width={212} height={68} tilt={-4}>
+        <Piece x={107.4} y={40.6} width={212} height={68} tilt={-2}>
           <path fill="#baa6f3" d={bubble(212, 68, 'left')} />
           <text x={16} y={28.3}>Is the homework</text>
           <text x={16} y={50.8}>due Friday?</text>
         </Piece>
-        <Piece x={174.7} y={121.9} width={212} height={68} tilt={3}>
+        <Piece x={174.7} y={121.9} width={212} height={68} tilt={1.5}>
           <path fill="var(--mint)" d={bubble(212, 68, 'right')} />
           <text x={16} y={28.3}>Sunday. Take</text>
           <text x={16} y={50.8}>your time.</text>
         </Piece>
       </g>
-      <Piece x={33.9} y={187.4} width={65} height={38} tilt={-3}>
+      <Piece x={33.9} y={187.4} width={65} height={38} tilt={-1.5}>
         <path fill="#2a3f6e" d={bubble(65, 38, 'left')} />
         {[-13.3, 0, 13.3].map((x) => <circle key={x} cx={32.5 + x} cy={19} r={3.7} fill="#fff" />)}
       </Piece>
@@ -133,14 +133,14 @@ export function OrgsArt() {
   return (
     <Art width={230} height={210}>
       <clipPath id="feature-art-org"><rect {...ORG} rx={14} /></clipPath>
-      <Piece x={115} y={28.9} width={228} height={44} tilt={-4}>
+      <Piece x={115} y={28.9} width={228} height={44} tilt={-2}>
         <rect width={228} height={44} rx={14} fill={NAVY} />
         <path d="M23.8 14.4 31 17v5.6c0 4-2.9 6.7-7.2 8.2-4.3-1.5-7.2-4.2-7.2-8.2V17Z" fill="var(--mint)" stroke="var(--mint)" strokeLinejoin="round" />
         <path d="m20.7 22.6 2.3 2.3 4.2-4.4" fill="none" stroke={NAVY} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
         <text x={39.5} y={28.4} fontSize={15} fontWeight={700} letterSpacing={-0.2} fill="#fff">Your org</text>
       </Piece>
-      <OtherOrg y={94.8} tilt={3}><Dots x={20} bar={3} /><Stub x={88} /><Pill x={154} /></OtherOrg>
-      <OtherOrg y={173} tilt={-2}><Pill x={15.5} /><Dots x={92} bar={1} /><Stub x={161.5} /></OtherOrg>
+      <OtherOrg y={94.8} tilt={1.5}><Dots x={20} bar={3} /><Stub x={88} /><Pill x={154} /></OtherOrg>
+      <OtherOrg y={173} tilt={-1}><Pill x={15.5} /><Dots x={92} bar={1} /><Stub x={161.5} /></OtherOrg>
     </Art>
   )
 }

@@ -1,7 +1,8 @@
 // Records a live class in the teacher's browser and uploads it while the
-// class goes on. Storage wants parts of at least 5 MB, except for the last,
-// so the video is collected until there's enough for one. Parts go up one at
-// a time, in order; when the internet drops they wait here and are retried.
+// class goes on. Storage wants parts of at least 5 MB, all the same size
+// except for the last, so the video is collected until there's enough for
+// one. Parts go up one at a time, in order; when the internet drops they wait
+// here and are retried.
 import { api, ApiError } from '../api'
 
 // The first one this browser supports: WebM in Chrome and Firefox, MP4 in Safari.
@@ -20,7 +21,7 @@ export interface Recording {
   finish: () => Promise<void>
 }
 
-async function retrying<T>(action: () => Promise<T>): Promise<T> {
+export async function retrying<T>(action: () => Promise<T>): Promise<T> {
   for (let tries = 1; ; tries += 1) {
     try {
       return await action()
@@ -59,10 +60,11 @@ export function recordStream(liveSessionId: string | number, stream: MediaStream
   }
 
   function uploadPart() {
-    const body = new Blob(collected, { type: mimeType })
+    const video = new Blob(collected, { type: mimeType })
+    const body = video.slice(0, PART_BYTES, mimeType)
     const partNumber = (parts += 1)
-    collected = []
-    bytes = 0
+    collected = [video.slice(PART_BYTES)] // the start of the next one
+    bytes = collected[0].size
     uploads = uploads.then(() => retrying(async () => {
       const { id } = await opened
       const { url } = await api.recordings.signPart(id, partNumber) // a new link for each try: they expire
@@ -75,7 +77,7 @@ export function recordStream(liveSessionId: string | number, stream: MediaStream
   async function finish() {
     if (recorder.state !== 'inactive') recorder.stop()
     await stopped // the last of the video arrives just before this
-    if (bytes > 0 && !failed) uploadPart()
+    while (bytes > 0 && !failed) uploadPart()
     await uploads
     const { id } = await opened
     await retrying(() => api.recordings.complete(id))
@@ -85,7 +87,7 @@ export function recordStream(liveSessionId: string | number, stream: MediaStream
     if (failed || data.size === 0) return
     collected.push(data)
     bytes += data.size
-    if (bytes >= PART_BYTES) uploadPart()
+    while (bytes >= PART_BYTES) uploadPart()
   })
   recorder.start(COLLECT_EVERY_MS)
 

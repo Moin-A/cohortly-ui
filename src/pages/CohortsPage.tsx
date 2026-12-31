@@ -209,11 +209,21 @@ function Chapters({ cohort }: { cohort: DetailCohort }) {
                   <Icon name={ACTIVITY_ICON[activity.item.__typename ?? ''] ?? 'circle'} size={16} color="var(--teal-deep)" />
                   <span className="cohort-activity__title">{activity.title}</span>
                   <span className="cohort-activity__meta">{activityMeta(activity)}</span>
-                  {goLiveLabel(activity, cohort) && (
-                    <Link className="cohort-activity__open" to={`/cohorts/${cohortId}/live/${activity.id}`}
-                      aria-label={`${goLiveLabel(activity, cohort)}: ${activity.title}`}>
-                      <Icon name="radio" size={14} /> {goLiveLabel(activity, cohort)}
-                    </Link>
+                  {canEdit && activity.item.__typename === 'LiveSession' && activity.item.status !== 'ended' && (
+                    <div className="cohort-activity__actions">
+                      {goLiveLabel(activity, cohort) && (
+                        <Link className="cohort-activity__open" to={`/cohorts/${cohortId}/live/${activity.id}`}
+                          aria-label={`${goLiveLabel(activity, cohort)}: ${activity.title}`}>
+                          <Icon name="radio" size={14} /> {goLiveLabel(activity, cohort)}
+                        </Link>
+                      )}
+                      {activity.item.status === 'scheduled' && (
+                        // TODO: does nothing yet; for a class recorded beforehand.
+                        <button type="button" className="cohort-activity__open" aria-label={`Upload video: ${activity.title}`}>
+                          <Icon name="upload" size={14} /> Upload video
+                        </button>
+                      )}
+                    </div>
                   )}
                   {activity.item.__typename === 'Assignment' && (
                     <Link className="cohort-activity__open" to={`/cohorts/${cohortId}/assignments/${activity.id}`}

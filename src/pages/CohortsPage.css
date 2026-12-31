@@ -458,9 +458,22 @@
 /* On a line of their own, under the title. */
 .cohort-activity__actions {
   display: flex;
-  gap: var(--space-md);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xxs) var(--space-md);
   width: 100%;
   padding-left: calc(16px + var(--space-xs)); /* the icon */
+  color: var(--slate);
+}
+
+.cohort-activity__progress {
+  width: 120px;
+  accent-color: var(--teal-deep);
+}
+
+.cohort-activity__problem {
+  width: 100%;
+  color: var(--semantic-error);
 }
 
 .cohort-session {

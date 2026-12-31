@@ -17,10 +17,12 @@ import { PILL_BUTTON } from '../components/buttonStyle'
 import { CohortChat } from '../components/CohortChat'
 import { CohortFormModal, CONTENT_STEP } from '../components/CohortFormModal'
 import { JoinLink } from '../components/JoinLink'
+import { UploadVideo } from '../components/UploadVideo'
 import { graphql } from '../gql'
 import type { CohortDetailQuery, CohortsListQuery } from '../gql/graphql'
 import { useCohortChannel } from '../hooks/useCohortChannel'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useUpload } from '../live/uploadVideo'
 import { priceLabel } from '../money'
 import './CohortsPage.css'
 
@@ -67,7 +69,7 @@ const CohortDetailQueryDoc = graphql(`
             ... on Lesson { durationMinutes }
             ... on Quiz { opensAt durationMinutes }
             ... on Assignment { dueAt }
-            ... on LiveSession { status scheduledStartAt scheduledEndAt }
+            ... on LiveSession { id status scheduledStartAt scheduledEndAt recordings { id status } }
           }
         }
       }
@@ -78,6 +80,7 @@ const CohortDetailQueryDoc = graphql(`
 type ListCohort = CohortsListQuery['cohorts'][number]
 type DetailCohort = NonNullable<CohortDetailQuery['cohort']>
 type Activity = DetailCohort['chapters'][number]['activities'][number]
+type SessionItem = Extract<Activity['item'], { __typename: 'LiveSession' }>
 
 // Two columns from here; below it, the list or the cohort.
 const SPLIT = '(min-width: 1024px)'
@@ -186,7 +189,43 @@ function goLiveLabel({ item }: Activity, { canEdit, liveSession }: DetailCohort)
   return liveSession?.status === 'live' ? undefined : 'Go live'
 }
 
-function Chapters({ cohort }: { cohort: DetailCohort }) {
+// What the teacher can do with a class that isn't over: go live, or upload a
+// video of it instead.
+function SessionActions({ activity, session, cohort, onChanged }: { activity: Activity; session: SessionItem; cohort: DetailCohort; onChanged: () => void }) {
+  const upload = useUpload(session.id)
+  const video = session.recordings.at(-1)
+  const failed = video?.status === 'failed'
+  // Just sent: the cohort may not have been loaded again yet.
+  const catchingUp = upload?.state === 'sent' && !(failed && video.id === upload.recordingId)
+  const goLive = goLiveLabel(activity, cohort)
+
+  if (upload?.state === 'sending') {
+    return (
+      <div className="cohort-activity__actions">
+        <progress className="cohort-activity__progress" max={100} value={upload.percent} aria-label={`Uploading the video of ${activity.title}`} />
+        <span>Uploading {upload.percent}%. Keep this tab open.</span>
+      </div>
+    )
+  }
+  if (session.status === 'scheduled' && (video?.status === 'processing' || catchingUp)) {
+    return <div className="cohort-activity__actions" role="status">Processing the video. It will be on the Content page soon.</div>
+  }
+  return (
+    <div className="cohort-activity__actions">
+      {goLive && (
+        <Link className="cohort-activity__open" to={`/cohorts/${cohort.id}/live/${activity.id}`} aria-label={`${goLive}: ${activity.title}`}>
+          <Icon name="radio" size={14} /> {goLive}
+        </Link>
+      )}
+      {session.status === 'scheduled' && (
+        <UploadVideo liveSessionId={session.id} title={activity.title} onUploaded={onChanged}
+          problem={upload?.state === 'stopped' ? upload.error : failed ? "That video couldn't be processed. Try another one." : undefined} />
+      )}
+    </div>
+  )
+}
+
+function Chapters({ cohort, onChanged }: { cohort: DetailCohort; onChanged: () => void }) {
   const { id: cohortId, chapters, canEdit } = cohort
   if (chapters.length === 0) {
     return <p className="cohort-panel__empty">No chapters yet. Chapters and their activities will show here.</p>
@@ -210,20 +249,7 @@ function Chapters({ cohort }: { cohort: DetailCohort }) {
                   <span className="cohort-activity__title">{activity.title}</span>
                   <span className="cohort-activity__meta">{activityMeta(activity)}</span>
                   {canEdit && activity.item.__typename === 'LiveSession' && activity.item.status !== 'ended' && (
-                    <div className="cohort-activity__actions">
-                      {goLiveLabel(activity, cohort) && (
-                        <Link className="cohort-activity__open" to={`/cohorts/${cohortId}/live/${activity.id}`}
-                          aria-label={`${goLiveLabel(activity, cohort)}: ${activity.title}`}>
-                          <Icon name="radio" size={14} /> {goLiveLabel(activity, cohort)}
-                        </Link>
-                      )}
-                      {activity.item.status === 'scheduled' && (
-                        // TODO: does nothing yet; for a class recorded beforehand.
-                        <button type="button" className="cohort-activity__open" aria-label={`Upload video: ${activity.title}`}>
-                          <Icon name="upload" size={14} /> Upload video
-                        </button>
-                      )}
-                    </div>
+                    <SessionActions activity={activity} session={activity.item} cohort={cohort} onChanged={onChanged} />
                   )}
                   {activity.item.__typename === 'Assignment' && (
                     <Link className="cohort-activity__open" to={`/cohorts/${cohortId}/assignments/${activity.id}`}
@@ -335,7 +361,7 @@ function CohortDetail({ cohortId, onChanged }: { cohortId: string; onChanged: ()
         <div className="cohort-detail__main">
           <section className="cohort-panel">
             <h3 className="cohort-panel__title">Chapters</h3>
-            <Chapters cohort={cohort} />
+            <Chapters cohort={cohort} onChanged={refresh} />
           </section>
 
           <section className="cohort-panel">

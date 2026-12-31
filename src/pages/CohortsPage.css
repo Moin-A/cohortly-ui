@@ -523,6 +523,22 @@
     display: flex;
   }
 
+  /* Stays in place, below the top bar, while the cohort scrolls. */
+  .cohorts-list {
+    --from-top: calc(56px + var(--space-md)); /* the top bar, and a gap */
+    position: sticky;
+    top: var(--from-top);
+    max-height: calc(100vh - var(--from-top) - var(--space-md));
+  }
+
+  .cohorts-list__items {
+    min-height: 0;
+    overflow-y: auto; /* only when there are more than fit */
+    /* Room for the cards' outlines, which would be cut off. */
+    margin: -4px;
+    padding: 4px;
+  }
+
   .cohort-detail__back {
     display: none;
   }
